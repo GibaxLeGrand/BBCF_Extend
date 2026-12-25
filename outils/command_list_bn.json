@@ -1,0 +1,16 @@
+{
+  "_note": "Entrée de command list du j.632146D de Bang (version Extend2, states UltimateMeteor et UltimateMeteor_OD). NAME choisi par l'utilisateur le 25/12/2026 : celui de son Google Docs. Guillemets droits, comme les autres DD de Bang : aucune command list du jeu n'emploie les guillemets typographiques. 632146 s'écrit 63214 puis 6, comme le Steel Rain du jeu : il n'y a pas d'image CMD632146.",
+  "perso": "BN",
+  "categorie": "C",
+  "suffixe": "Ext1",
+  "apres": "Add3",
+  "textes": {
+    "eng": {
+      "NAME": "Shishigami-style Technique: \"Diving Sparking Shooting Star\"",
+      "CMD": "^mCMD63214;^mCMD6; ＋ ^mCMDD; in midair",
+      "GAUGE": "Uses 50% Heat",
+      "ICON": "^mCMDDD;",
+      "TEXT": "Dives at the opponent from midair and slams them into the ground. An explosion follows on landing, even if the dive misses."
+    }
+  }
+}

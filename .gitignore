@@ -1,0 +1,9 @@
+# Rien du jeu dans ce dépôt : les versions construites restent sur le poste.
+__pycache__/
+*.pyc
+*.pac
+*.bin
+*.bbs
+*_idlist.txt
+sortie/
+versions/
