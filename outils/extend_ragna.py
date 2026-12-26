@@ -145,36 +145,9 @@ def ragna(data, sizes_path, generations):
     t.replace('NmlAtk6D', '    groundHitAction(2)', '    groundHitAction(10)', 'NmlAtk6D : groundHitAction 2 -> 10 (lance)')
     t.replace('NmlAtk6D', '    untechDuration(25)', '    untechDuration(30)', 'NmlAtk6D : untechDuration 25 -> 30')
 
-    # j.D (ajouté au doc le 26/12/2026) : startup 12 hors Overdrive, plus de hitstun, recovery 20 -> 16 (15 ensuite) dans un saut,
-    # pour des boucles de j.D ; pas de baisse de dégâts quand il revient dans un combo.
-    # Startup : rg253_00 à _03 (3 frames chacun), le coup sort frame 13. rg253_00 3 -> 2 : frame 12. En Overdrive,
-    # `SpriteCall('', 2, 2, 58)` (variable 58 = 1 en OD, posée dans l'upon(0)) donne déjà 2 frames à rg253_00 et _01 :
-    # l'OD ne change pas (**[déduit]** du sens de SpriteCall). Puis startup 11 à la demande de l'utilisateur le 26/12/2026 :
-    # rg253_03 3 -> 2 (pas _00 : en OD, SpriteCall le remettrait à 2 et l'OD perdrait sa frame d'avance) ; l'OD passe à 10.
-    t.replace('NmlAtkAIR5D', "  sprite('rg253_00', 3)", "  sprite('rg253_00', 2)", 'NmlAtkAIR5D : startup 13 -> 12 hors OD, rg253_00 3 -> 2',
-              inside_upon0=False)
-    t.replace('NmlAtkAIR5D', "  sprite('rg253_03', 3)", "  sprite('rg253_03', 2)", 'NmlAtkAIR5D : startup 12 -> 11 (OD 11 -> 10), rg253_03 3 -> 2',
-              inside_upon0=False)
-    # Recovery après le coup : rg253_05 à _12 = 2+2+2+3+3+3+3+2 = 20 ; _08 à _11 3 -> 2 : 16 ; puis 15 (_12 2 -> 1) et 14
-    # (_11 3 -> 1 au lieu de 2) à la demande de l'utilisateur le 26/12/2026.
-    for n in ('08', '09', '10'):
-        t.replace('NmlAtkAIR5D', f"  sprite('rg253_{n}', 3)", f"  sprite('rg253_{n}', 2)", f'NmlAtkAIR5D : recovery -1, rg253_{n} 3 -> 2',
-                  inside_upon0=False)
-    t.replace('NmlAtkAIR5D', "  sprite('rg253_11', 3)", "  sprite('rg253_11', 1)", 'NmlAtkAIR5D : recovery -2, rg253_11 3 -> 1 (recovery 14)',
-              inside_upon0=False)
-    t.replace('NmlAtkAIR5D', "  sprite('rg253_12', 2)", "  sprite('rg253_12', 1)", 'NmlAtkAIR5D : recovery -1, rg253_12 2 -> 1 (recovery 15)',
-              inside_upon0=False)
-    # Hitstun : pas de chiffre dans le doc. Au sol, niveau 3 = 17 -> 20 (mon chiffre) ; en l'air, untech 22 -> 38
-    # (chiffre de l'utilisateur le 26/12/2026, après 28 puis 33 ; 36 en OD, inchangé).
-    t.replace('NmlAtkAIR5D', '    untechDuration(22)', ['    untechDuration(38)', '    hitstunDuration(20)'],
-              'NmlAtkAIR5D : untechDuration 22 -> 38, hitstunDuration 20 (17 par défaut au niveau 3)')
-    # Hauteur au hit en l'air un peu plus basse, pour lier j.D > j.D dans un saut normal (demandé le 26/12/2026) :
-    # hitAirPushbackY 28000 -> 25000 (mon chiffre ; le counter hit garde 36000).
-    t.replace('NmlAtkAIR5D', '    hitAirPushbackY(28000)', '    hitAirPushbackY(25000)', 'NmlAtkAIR5D : hitAirPushbackY 28000 -> 25000')
-    # Baisse de dégâts du même coup répété : le j.D ne règle rien (valeur par défaut du jeu pour les normaux) ;
-    # `SameMoveProration(-1)` la coupe, comme le jeu le fait pour les spéciaux (sous-routine Skill_kyoutuu de Hakumen).
-    a, b = t.upon0('NmlAtkAIR5D')
-    t.insert(b, ['    SameMoveProration(-1)'], 'NmlAtkAIR5D : SameMoveProration(-1) (pas de baisse de dégâts quand il revient dans un combo)')
+    # j.D : celui du jeu (CF2.0). Le doc demande startup 12, plus de hitstun, recovery 16 et pas de baisse de dégâts en
+    # combo ; fait le 26/12/2026 puis réglé (startup 11, recovery 14, untech 38, hitstun 20, hitAirPushbackY 25000,
+    # SameMoveProration(-1)), et retiré le même jour à la demande de l'utilisateur (« remets-le comme en CF2.0 vanilla »).
 
     # 214B au sol : ground bounce comme dans CPEX (valeurs de la branche CPEX de MidAssault dans Generations).
     t.replace('MidAssault', '    hitAirPushbackX(10000)', ['    hitAirPushbackX(8000)', '    hitGravity(0)', '    groundBounceCount(1)'],

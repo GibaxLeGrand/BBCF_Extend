@@ -25,11 +25,25 @@ from extend_ragna import Text  # noqa: E402
 # « HUGE ». Untech 60 et 60 après le rebond, pour avoir le temps de continuer. Atterrissage : celui du j.214B de CP2
 # (15 frames). Dégâts, proration et Heat : ceux du 236236B (1950, 2100 en Overdrive). Mes chiffres (dégâts, élan,
 # rebond, untech), à régler en jeu. Voix : `hz250`, celle du flash du 236236B (**[déduit]** : peut-être le nom du
-# 236236B), puis `hz204`, celle du j.214B de CPEX.
+# 236236B), puis `hz251`, la seconde voix du 236236B. Pas `hz204` (celle du j.214B de CPEX) : le jeu ignore une
+# voix de priorité plus basse tant qu'une plus haute joue (`vbtldb_hz_0.pac` : hz250 et hz251 à 500, hz204 à 400 ;
+# hz250 dure 134 frames), lu dans le code de `voiceLine` et confirmé en jeu par la voix à poil de Bang.
 WSF_DAMAGE, WSF_DAMAGE_OD = 1950, 2100
 WSF_HOLD = 30            # pose au flash, comme le 236236B
 WSF_SPEED = 20000        # élan à la réapparition (le j.214B de CPEX : 10000 plus 30 % de l'élan du saut), mon chiffre
 WSF_BOUNCE = 80
+# Freinage (demandé le 26/12/2026 : « il va trop longtemps vers l'avant, fais-le ralentir bien plus tôt ») : dans le
+# j.214B de CPEX, l'élan passe à 50 % à hz404_07 et le reste jusqu'au sol (15000 ici, longtemps puisque le super part
+# de haut). Ici 30 % dès hz404_05 (2e frame du coup : 30000 -> 9000), puis 25 % à hz404_07 (2250 jusqu'au sol), pour
+# retomber près de l'adversaire qui rebondit. Mes chiffres.
+WSF_SLOW_HIT, WSF_SLOW_AFTER = 30, 25
+# Libre après le retournement (demandé le 26/12/2026) : dans le j.214B de CPEX, Hazama retombe ensuite en boucle
+# (hz020_07 / _08) jusqu'au sol et atterrit avec 15 frames de recovery. Ici, dès la fin du retournement (hz404_07 à
+# _12), il passe dans la chute normale (`CmnActJumpDown`) et peut agir en l'air, comme Bang rhabillé après son
+# j.632146D. S'il touche le sol avant, l'atterrissage reste celui du j.214B (label 1). Untech 60 -> 75 (« augmente le
+# untech time du super », même jour, mon chiffre), au hit et après le rebond. (Un essai du même jour gardait la jambe
+# tendue, hz404_05, jusqu'au sol : retiré à la demande de l'utilisateur, qui voulait dire « libre ».)
+WSF_UNTECH = 75
 # Gel du flash (`distortionSuperFlashSettings`, frames gelées après la frame d'appel) : jusqu'à la frame d'avant le
 # coup, comme Jubei (gel 40, ruée à la frame 41). Le coup (hz404_04) vient après la pose, hz404_01 (1 + 1), hz404_02 (3)
 # et hz404_03 (2). L'effet du coup (`EffUchiOtoshi`) suit le temps d'Hazama (`LinkObjectTimestop`) ; l'aura
@@ -48,8 +62,8 @@ _WSF = f"""startState('UltimateAirAssault')
     hitAirPushbackY(-60000)
     groundBounceCount(1)
     groundBounceHeight({WSF_BOUNCE})
-    untechDuration(60)
-    bounceUntech(60)
+    untechDuration({WSF_UNTECH})
+    bounceUntech({WSF_UNTECH})
     proration1(50)
     starterRating(2)
     fatalCounter(1)
@@ -85,7 +99,7 @@ _WSF = f"""startState('UltimateAirAssault')
   setSpeedX({WSF_SPEED})
   setSpeedY(9000)
   setGravity(900)
-  smartVoiceLine('hz204')
+  smartVoiceLine('hz251')
   createObject('EffAirAura', -1)
   runOnObject(1)
     addPosY(320000)
@@ -102,21 +116,19 @@ _WSF = f"""startState('UltimateAirAssault')
   sprite('hz404_04', 1)
   sprite('hz404_05', 1)
   setGravity(2000)
+  setSpeedXPercent({WSF_SLOW_HIT})
   sprite('hz404_06', 1)
   sprite('hz404_07', 3)
   recoveryState()
-  setSpeedXPercent(50)
+  setSpeedXPercent({WSF_SLOW_AFTER})
   sprite('hz404_08', 3)
   sprite('hz404_09', 3)
   sprite('hz404_10', 3)
   setGravity(1500)
   sprite('hz404_11', 3)
   sprite('hz404_12', 3)
-  label(0)
-  sprite('hz020_07', 3)
-  sprite('hz020_08', 3)
   endSprite()
-  gotoLabel(0)
+  jumpToState('CmnActJumpDown')
   label(1)
   sprite('hz024_00', 3)
   clearUpon(2)

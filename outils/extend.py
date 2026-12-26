@@ -342,7 +342,7 @@ def main():
         f.write('name=Extend (Bang, Ragna, Azrael, Hazama, Terumi, Jubei, Naoto, Tsubaki + systeme)\nauthor=Extend\n'
                 'notes=Google Docs Extend : Bang (5A 5B 2B 6C 3C j.D j.623B j.632146D backdash chopes, dash du FRKZ, Counter '
                 'Assault plus bas), Ragna (sante, 2A 5B 6D '
-                '214B j.214A j.214C j.D 623D, Overdrive), Azrael (6A j.2C 214B 623B j.214B j.214C j.236236D, Overdrive), Hazama (j.236236B, 236236B invincible), Terumi (sante, 2A 2B 214D Counter Assault, j.214B de CPEX avec son effet), Jubei (sante, 6A 2A j.236D j.214D 236236D), Naoto (j.4C j.2C j.632146B apres air dash, Overdrive), Tsubaki (j.B j.C j.CC 5D 2D, 22C et 22CD de CPEX), Crush Trigger +2 sur Barrier '
+                '214B j.214A j.214C 623D, Overdrive), Azrael (6A j.C j.2C 214B 623B j.214B j.214C j.236236D, Overdrive), Hazama (j.236236B, 236236B invincible), Terumi (sante, 2A 2B 214D Counter Assault, j.214B de CPEX avec son effet), Jubei (6A 2A j.236D j.214D 236236D, 236236B Super Parry), Naoto (j.4C j.2C j.632146B et j.623C/D apres air dash, 623C et j.623C invincibles, Overdrive), Tsubaki (j.B j.C j.CC 5D 2D, 22C et 22CD de CPEX), Crush Trigger +2 sur Barrier '
                 'et annulable, air tech et instant block aerien rendent les options, burst plus gros, burst en garde, proximity guard '
                 'plus courte, Active Flow apres burst\n')
     with open(os.path.join(out, 'changements.txt'), 'x', encoding='utf-8') as f:

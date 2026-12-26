@@ -76,8 +76,13 @@ AIR_2C = f"""startState('NmlAtkAIR2C')
 endState()"""
 
 AIR_DASH_VAR = 60        # variable libre (59 à 63 : par objet ; Naoto ne se sert pas de 60, ni ses effets)
+# Le super fait glisser l'adversaire au sol (`groundSlideUntech`) : la glissade passe avant le rebond tant qu'elle
+# n'est pas annulée (le j.632146B amélioré ne rebondissait pas, vu en jeu le 26/12/2026). Le jeu l'annule ainsi dans le
+# Gauntlet Hades de Ragna en Overdrive (`JumpAssault`, `AirJumpAssault`) : `resetGroundSlideUntech()` puis
+# `groundBounceCount(1)`.
 AFTER_AIR_DASH = [
     f'    if(2, {AIR_DASH_VAR})',
+    '      resetGroundSlideUntech()',
     '      groundBounceCount(1)',
     f'      groundBounceHeight({SUPER_BOUNCE})',
     '    endIf()',
@@ -142,5 +147,20 @@ def naoto(data, sizes_path):
         i = t.find(st, '    storeValue(2, 2, 2, 4)')
         t.insert(i + 1, [f'    if(2, {AIR_DASH_VAR})', '      storeValue(2, 59, 0, 1)', '      storeValue(2, 2, 0, 1)', '    endIf()'],
                  f'{st} : version améliorée (variables 2 et 59) si un air dash a eu lieu dans ce saut (variable {AIR_DASH_VAR})')
+
+    # Inferno Divider C, au sol et en l'air : invincible (demandé le 26/12/2026). Le jeu les rend invincibles à la tête
+    # seulement (`SpecificInvincibility(1, 0, 0, 0, 0)` : tête, corps, jambes, projectiles, chopes), au sol des frames 4
+    # à 11, en l'air des frames 1 à 7 ; les versions D le sont partout (`enableInvuln(1)` seul, sol 1 à 17, air 1 à 12).
+    # Ici les C le sont partout comme les D, de la frame 1 à la fin de leur fenêtre : sol 1 à 11, air 1 à 7.
+    a, b = t.upon0('AntiAirC_Air')
+    i = t.find('AntiAirC_Air', '    SpecificInvincibility(1, 0, 0, 0, 0)', a, b)
+    assert t.lines[i - 1] == '    enableInvuln(1)', t.lines[i - 1]
+    del t.lines[i]
+    t.log.append("AntiAirC_Air : invincible partout (SpecificInvincibility(1, 0, 0, 0, 0) retiré, tête seulement), frames 1 à 7")
+    i = t.find('AntiAirC', '  SpecificInvincibility(1, 0, 0, 0, 0)')
+    assert t.lines[i - 1] == '  enableInvuln(1)' and t.lines[i - 2] == "  sprite('nt405_02', 1)", t.lines[i - 2:i]
+    del t.lines[i - 1:i + 1]
+    i = t.find('AntiAirC', "  sprite('nt405_00', 1)")
+    t.insert(i + 1, ['  enableInvuln(1)'], "AntiAirC : invincible partout dès la frame 1 (au lieu de la tête seulement, frames 4 à 11), jusqu'à la frame 11")
 
     return texte.to_binary('\n'.join(t.lines), sizes, names, kinds), t.log

@@ -19,7 +19,6 @@ from pathlib import Path
 
 OD = {  # normal, OD
     "flash_voice": ("bn256", "bn256"),
-    "dive_voice": ("bn257", "bn257"),
     "dive_speed": (5000, 6000),          # Naoto : 5000, OD 6000
     "first_damage": (900, 900),          # à régler ; le plongeon (Naoto : 1800 en un coup). 900 : raw ~1845, comme Naoto
     "boom_damage": (1800, 2000),         # à régler ; explosion après le plongeon touché. OD : +11 %, comme l'Ashura
@@ -133,7 +132,6 @@ HEAD = """startState: s32'{name}'
   setSpeedX: {dive_speed}
   setSpeedY: -{dive_speed}
   callSubroutine: s32'SpecialDashOnlyKugi'
-  voiceLine: s16'{dive_voice}'
   sprite: s32'bn433_14', 3
   setSpeedXPercent: 300
   setSpeedYPercent: 300
@@ -203,8 +201,9 @@ TAIL = """  label: 9
 {od_branch}  label: 31
   gotoLabelUpon: 2, 22
   sprite: s32'bn411_00', 3
+  Unknown22000: 
+  Unknown22002: 
   setVisibility: 0
-  voiceLine: s16'bn304'
   createObject: s32'bnef_411_cloth', 103
   Unknown23015: 10
   setSpeedX: -3000
@@ -213,6 +212,7 @@ TAIL = """  label: 9
   addPosY: 150000
   sprite: s32'bn411_01', 3
   sprite: s32'bn411_02', 3
+  voiceLine: s16'bn304'
   sprite: s32'bn411_03', 3
   sprite: s32'bn411_04', 3
   sprite: s32'bn411_05', 3
@@ -241,9 +241,15 @@ TAIL = """  label: 9
   Unknown22019: 0, 0, 0, 0, 0
   jumpToState: s32'CmnActJumpLanding'
 """
+# Voix (demandé le 26/12/2026) : plus de voix au plongeon (bn257, après le flash) ; celle du D→D à poil (bn304) part
+# 6 frames après le début du salto (bn411_02) au lieu de sa première image, juste après l'explosion : entendue en jeu
+# (26/12/2026). Le jeu ignore une voix de priorité plus basse tant qu'une plus haute joue (code de `voiceLine`,
+# priorités dans `vbtldb_bn_0.pac`) : bn256, au flash, est à 500 et dure 111 frames ; bn304 n'est qu'à 400.
 # Recovery (ci-dessus, après l'explosion, dans tous les cas) : le salto à poil du D→D (WarpD, bn411), au premier plan
 # (calque 10), invincible jusqu'à bn411_08 comme le D→D ; Bang laisse ses habits (bnef_411_cloth, sans l'objet du D→D
-# qui frappe). Plus haut et plus lent que l'original (25000 au lieu de 20000, gravité 1000). Avec les 4 sceaux, Bang
+# qui frappe). Plus haut et plus lent que l'original (25000 au lieu de 20000, gravité 1000). Au début du salto, le saut
+# en l'air et l'air dash sont rendus (`Unknown22000` / `Unknown22002`, ResetAirJumpCount / ResetAirDashCount,
+# demandé le 26/12/2026 ; comme l'AirAssault2 d'Hakumen). Avec les 4 sceaux, Bang
 # redevient libre dès qu'il est rhabillé (CmnActJumpDown, la chute normale) ; sans, il retombe et atterrit comme
 # après un saut (CmnActJumpLanding). L'explosion fait rebondir l'adversaire au sol, puis knockdown (pas hard).
 
@@ -294,12 +300,13 @@ def state(name, od):
 LOG = [
     "UltimateMeteor (nouveau, j.632146D, 50 Heat) : déroulé et frame data du j.632146B de Naoto (5+(40)+7,\n"
     "      invincible puis projectiles jusqu'au sol). Saut arrière et salto pendant le flash (bn022), élan court\n"
-    "      (bn433_11 à 14), plongeon (bn433_15/16), after shadow blanche, voix bn256 et bn257 (celles de l'Ashura).\n"
+    "      (bn433_11 à 14), plongeon (bn433_15/16), after shadow blanche, voix bn256 au flash (celle de l'Ashura).\n"
     "      Un seul coup, comme Naoto : 900, sans proration, plaqué au sol en glissade. Prorations (P1 70 %, P2 75 %)\n"
     "      sur l'explosion. Minimum de dégâts 35 % (30 % en OD). À l'atterrissage, touché ou\n"
     "      non : explosion au premier plan (1800 partout si le plongeon a touché, sinon 1000 dans la hitbox de bn402_09),\n"
     "      petit rebond au sol puis knockdown (rebond haut avec les 4 sceaux, variable 66). Puis recovery en l'air : salto\n"
-    "      à poil du D→D (bn411) au premier plan, plus haut ; avec les 4 sceaux, libre dès qu'il est rhabillé ; sinon\n"
+    "      à poil du D→D (bn411) au premier plan, plus haut, saut en l'air et air dash rendus ; avec les 4 sceaux,\n"
+    "      libre dès qu'il est rhabillé ; sinon\n"
     "      atterrissage normal d'un saut. Dash sur clou (SpecialDashOnlyKugi) du début du plongeon à la fin",
     "UltimateMeteor_OD (nouveau, en Overdrive) : pareil, plongeon plus rapide (6000), explosion 2000. Si elle touche,\n"
     "      2e explosion 8 frames plus tard (800) qui lance haut, sans tech pendant 200 frames, puis la même recovery",

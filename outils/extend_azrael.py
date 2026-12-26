@@ -20,6 +20,9 @@ OD_DASH = ('NmlAtk5A', 'NmlAtk5B', 'Atk5B_2nd', 'NmlAtk5C', 'NmlAtk5D', 'NmlAtk2
 # _09 ont une frame de plus que dans le `Dunk`, demandé ; avant vers l'avant possible), avec un élan vers le haut à la
 # place de celui de l'uppercut (RISE, 30000 demandé). Ground bounce de CF2 (35), plus grand en Overdrive
 # (OD_BOUNCE). Le rebond selon la hauteur a été retiré (demandé). Mes chiffres, à régler en jeu.
+# Voix et son du Panzer Strike (demandés le 26/12/2026) : `az213` au début (le `Dunk` la dit à az409_04, au début de
+# l'uppercut) et `charaSfx('azse_07')` à l'atterrissage. Le `Dunk` dit aussi `az219` à la plongée, mais cette voix
+# n'existe dans aucune banque d'Azrael (`vbtl_az_0` / `_1`) : muette dans le jeu, retirée ici.
 RISE, OD_BOUNCE = 30000, 50
 
 NAPALM_DEATH = f"""startState('NapalmDeath')
@@ -57,6 +60,7 @@ NAPALM_DEATH = f"""startState('NapalmDeath')
     endIf()
   endUpon()
   sprite('az409_07', 2)
+  voiceLine('az213')
   haltMomentum(1)
   setSpeedX(4000)
   setSpeedY({RISE})
@@ -74,7 +78,6 @@ NAPALM_DEATH = f"""startState('NapalmDeath')
   sprite('az409_12', 2)
   sprite('az409_13', 2)
   sprite('az409_14', 3)
-  voiceLine('az219')
   clearUpon(3)
   createObject('azef_409_fall', 0)
   setSpeedX(10000)
@@ -89,6 +92,7 @@ NAPALM_DEATH = f"""startState('NapalmDeath')
   gotoLabel(2)
   label(9)
   sprite('az409_16', 4)
+  charaSfx('azse_07')
   deactivateObjectByName('azef_409_fall')
   createObject('azef_409_rock', -1)
   haltMomentum(1)
@@ -120,7 +124,7 @@ endState()""".split('\n')
 # hauteur de départ (variable 23 gardée dans la variable 67, comme `Oiuchi`) : sous SD_LOW, `hitAirPushbackY`
 # SD_BOUNCE_LOW sur l'objet ; au-dessus de SD_HIGH, SD_BOUNCE_HIGH ; entre les deux, celui du jeu. Pas de changement
 # sous boost (variable 4). Recovery à l'atterrissage : 22 frames (10 dans le 214C), demandé. Mes chiffres,
-# à régler en jeu.
+# à régler en jeu. Voix `az206` et son `azse_07` aux mêmes images que le 214C (demandés le 26/12/2026).
 SD_LOW, SD_HIGH = 100000, 200000
 SD_BOUNCE_LOW, SD_BOUNCE_HIGH = 16000, 30000
 
@@ -138,6 +142,7 @@ SENTINEL_DUMP_AIR = f"""startState('Air_Shinkyaku')
   setSpeedY(6000)
   setGravity(1200)
   sprite('az406_06', 2)
+  voiceLine('az206')
   storeValue(2, 67, 2, 23)
   setSpeedY(0)
   setGravity(2800)
@@ -149,6 +154,7 @@ SENTINEL_DUMP_AIR = f"""startState('Air_Shinkyaku')
   endSprite()
   label(9)
   sprite('az406_10', 2)
+  charaSfx('azse_07')
   haltMomentum(1)
   setCrouch(1)
   createObject('az406_dummy', -1)
@@ -325,6 +331,18 @@ def azrael(data, sizes_path, generations):
     t.replace('NmlAtkAIR2C', '    hardKnockdownDuration(1)', ['    hardKnockdownDuration(1)', '    enableSpecialCancel(0)',
               "    addChainCancelOption('Sidewinder')", "    addChainCancelOption('Sidewinder_OD')"],
               'NmlAtkAIR2C : enableSpecialCancel 0, super cancel en Sidewinder / Sidewinder_OD')
+
+    # j.C (demandé le 26/12/2026) : startup 12 -> 10 (coup sur az252_04 ; az252_01 et _02 3 -> 2 frames, az252_03 et
+    # son bruit gardés juste avant le coup) ; untech 30 -> 34 (36 d'abord, mon chiffre ; puis 40, 45 (mon chiffre sur
+    # « augmente le hitstun en l'air »), 50, 44 et 34 pour essayer, demandés le 26/12/2026) ; hauteur au hit en l'air plus basse (demandée le même
+    # jour) : hitAirPushbackY 36000 -> 30000 (32000 d'abord, mon chiffre ; 30000 demandé le même jour).
+    for old, new in (("  sprite('az252_01', 3)", "  sprite('az252_01', 2)"), ("  sprite('az252_02', 3)", "  sprite('az252_02', 2)")):
+        t.replace('NmlAtkAIR5C', old, new, f'NmlAtkAIR5C : {old.strip()} -> {new.strip()} (startup 12 -> 10)', inside_upon0=False)
+    t.replace('NmlAtkAIR5C', '    untechDuration(30)', '    untechDuration(34)', 'NmlAtkAIR5C : untechDuration 30 -> 34')
+    t.replace('NmlAtkAIR5C', '    hitAirPushbackY(36000)', '    hitAirPushbackY(30000)', 'NmlAtkAIR5C : hitAirPushbackY 36000 -> 30000')
+    # Recovery 15 -> 14 (le 26/12/2026 : 14, 13, 15 puis 14 pour essayer, demandés) : après le coup (az252_04 et _05),
+    # az252_06 à _10 durent 3 frames ; la dernière passe à 2.
+    t.replace('NmlAtkAIR5C', "  sprite('az252_10', 3)", "  sprite('az252_10', 2)", "NmlAtkAIR5C : sprite('az252_10', 3) -> 2 (recovery 15 -> 14)", inside_upon0=False)
 
     # 214B : version CF1 (branche var 11 = 8 de Generations) : P1 80 au lieu de 70, pas de haltMomentum au début du
     # guard point.

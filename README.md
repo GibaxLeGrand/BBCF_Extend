@@ -5,12 +5,12 @@ A balance mod for BlazBlue Centralfiction (Steam, build 11073075), based on the 
 
 - **Bang**: 5A, 5B, 2B, 6C, 3C, j.D, j.623B, backdash, throws, Fu-Rin-Ka-Zan dash, a lower Counter Assault, and a
   new aerial super, j.632146D.
-- **Ragna**: health, 2A, 5B, 6D, 214B, j.214A, j.214C, j.D, 623D, Overdrive.
-- **Azrael**: 6A, j.2C, 214B, 623B, j.214B, j.214C, j.236236D, Overdrive.
+- **Ragna**: health, 2A, 5B, 6D, 214B, j.214A, j.214C, 623D, Overdrive.
+- **Azrael**: 6A, j.C, j.2C, 214B, 623B, j.214B, j.214C, j.236236D, Overdrive.
 - **Hazama**: a new aerial super, j.236236B (his CPEX j.214B with a big ground bounce), and an invincible 236236B.
 - **Terumi**: health, 2A, 2B, 214D, a Counter Assault on his 5B, and Hazama's CPEX j.214B as a new j.214B.
-- **Jubei**: health, 6A, 2A, j.236D, j.214D, 236236D.
-- **Naoto**: new j.4C and j.2C, a stronger j.632146B after an air dash, and j.2C bounces in Overdrive.
+- **Jubei**: 6A, 2A, j.236D, j.214D, 236236D, and a new 236236B, a Super Parry like Hakumen's Yukikaze.
+- **Naoto**: new j.4C and j.2C, a stronger j.632146B and air Inferno Divider after an air dash, invincible Inferno Divider C (ground and air), and j.2C bounces in Overdrive.
 - **Tsubaki**: more untech on j.B, j.C and j.CC, faster 5D / 2D charge startup, and her CPEX 22B back as 22C and 22CD
   (C+D), rekka included.
 - **System**: Crush Trigger +2 on Barrier and cancellable, bigger burst. The following come from `extend.ini`:
