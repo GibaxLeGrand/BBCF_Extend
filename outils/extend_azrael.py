@@ -177,16 +177,47 @@ endState()""".split('\n')
 # Sidewinder (j.236236D, Distortion Drive) : le coup de poing aérien de l'Exceed Accel (`BurstDDAdd`, az440_11 à _21),
 # qui fait wallbounce. Dans l'Exceed Accel, Azrael apparaît de l'autre côté de l'adversaire et frappe derrière lui
 # (la hitbox d'az440_17 est derrière, l'effet `BrustDD_SlashEff3` se retourne lui-même) : ici `flipSprite()` au début le
-# retourne pour que le coup parte vers l'adversaire, `faceOpponent()` le remet en tombant. Élan vers l'adversaire
-# SW_SPEED (l'Exceed Accel : 30000 sur 2 frames, il commence collé). Flash, Heat (-5000) et objet `EMB` comme le
-# 236236D au sol (`SuperPunch`). Invincible jusqu'à la frame d'avant le coup. Atterrissage : celui de l'Exceed Accel.
-# Version Overdrive (`Sidewinder_OD`, demandée) : seulement plus de dégâts, dans le même rapport que le 236236D au sol
-# (`SuperPunch` 3000 et minimum 35 %, `SuperPunch_OD` 3700 et minimum 40 %). Mes chiffres (dégâts, élan, wallbounce),
-# à régler en jeu.
-SW_DAMAGE, SW_SPEED = 2400, 40000
-SW_DAMAGE_OD = 2950
+# retourne pour que le coup parte vers l'adversaire, `faceOpponent()` le remet en tombant. Flash, Heat (-5000) et objet
+# `EMB` comme le 236236D au sol (`SuperPunch`). Invincible jusqu'à la frame d'avant le coup. Atterrissage : celui de
+# l'Exceed Accel. Version Overdrive (`Sidewinder_OD`, demandée) : plus de dégâts, dans le même rapport que le 236236D au
+# sol (`SuperPunch` 3000 et minimum 35 %, `SuperPunch_OD` 3700 et minimum 40 %). Mes chiffres (dégâts, wallbounce).
+#
+# Réglages du 26/12/2026, à la demande de l'utilisateur :
+# - attente après le flash (« une bonne seconde avant de lancer le coup de poing ») : az440_13, la pose du flash,
+#   6 -> 51, le coup part 60 frames après le flash au lieu de 15 (le 236236D au sol charge environ 2 s) ;
+# - plus d'élan (« fais pas avancer Azrael ») : l'élan de 40000 partait avant l'adversaire, qui ne réagissait qu'au coup.
+#   L'effet du coup revient donc où l'Exceed Accel le crée, à az440_14 (5 frames avant le coup), avec son son ; les deux
+#   sons du coup de l'Exceed Accel à az440_17. Le flottement après le coup ne change pas (validé tel quel) ;
+# - le cri de l'Exceed Accel en Active Flow (`az282`, « motto da » d'après l'utilisateur, **[déduit]** : l'Exceed Accel
+#   normal dit `az281`) au flash, dans les deux versions ;
+# - en Overdrive, la brillance rouge de l'Exceed Accel en Active Flow : `CharacterFlash(-922799616, 12, 1)` et l'aura
+#   `440Aura` au flash, effet du coup `BrustDD_SlashEff3Ex` (plus grand), l'aura arrêtée (`TriggerUponForState(32)`) et
+#   la couleur rendue (`CharacterFlash(-16777216, 12, 1)`) pendant le flottement, aux mêmes moments que lui.
+SW_DAMAGE, SW_DAMAGE_OD = 2400, 2950
+SW_HOLD = 51
+# Gel du flash : `distortionSuperFlashSettings` gèle l'adversaire (et les objets créés pendant le gel) autant de frames
+# que son premier argument, juste après la frame d'appel (effects.md du skill). 122, repris du 236236D au sol où il
+# couvre la charge, gelait l'adversaire 62 frames après le coup (l'utilisateur, 26/12/2026 : l'adversaire ne part
+# qu'après, l'effet s'arrête, « un freeze gênant »). Jubei s'arrête une frame avant son coup (40, ruée à la frame 41).
+# Ici : jusqu'à la frame d'avant l'effet (az440_12 3 frames, puis az440_13), pour qu'il ne soit pas gelé ; l'adversaire
+# repart 6 frames avant le coup, en même temps que l'effet.
+SW_FREEZE = 3 + SW_HOLD - 1
+SW_VOICE = 'az282'
+# Au hit, l'adversaire ne peut plus tech jusqu'au sol, aussi après le wallbounce (demandé le 26/12/2026 : « longer
+# hitstun » et « untechable state ») : untech 60 -> 999 et bounceUntech 40 -> 999, comme les coups « untechables »
+# du jeu (999 à 9999, des Astral Heats). En Overdrive, en plus, hard knockdown forcé à l'atterrissage :
+# `hardKnockdownDuration(1)`, 24 frames (effects.md du skill), comme le coup de poing de l'Exceed Accel.
+SW_UNTECH = 999
+# En Overdrive, l'écran tremble pendant le super flash (demandé le 26/12/2026) : comme l'Exceed Accel en Active Flow,
+# `screenShake(1000, 5000)` et `commonSfx('019_quake_1')` au flash, puis la pose (az440_13) coupée en images de
+# 3 frames, chacune avec `screenShake(1000, 5000)` ; même durée totale (SW_HOLD).
+assert SW_HOLD % 3 == 0
+SW_SHAKE = [x for _ in range(SW_HOLD // 3) for x in ("@OD  sprite('az440_13', 3)", '@OD  screenShake(1000, 5000)')]
+# Atterrissage 20 -> 6 frames (demandé le 26/12/2026 : « tu cut son landing lag à 5-6 frames pour qu'il puisse
+# followup », au choix avec un adversaire plus longtemps en l'air) : az024_00, _02 et _04, 2 frames chacune, au lieu
+# des 5 images de 4 frames de l'Exceed Accel.
 
-SIDEWINDER = f"""startState('Sidewinder')
+_SIDEWINDER = f"""startState('Sidewinder')
   upon(0)
     airDistortion()
     attackLevel(5)
@@ -198,8 +229,9 @@ SIDEWINDER = f"""startState('Sidewinder')
     hitAirPushbackX(60000)
     hitAirPushbackY(15000)
     wallBounceSpeed(30)
-    untechDuration(60)
-    bounceUntech(40)
+    untechDuration({SW_UNTECH})
+    bounceUntech({SW_UNTECH})
+@OD    hardKnockdownDuration(1)
     setMinimumDamagePercent(35)
     starterRating(2)
     if(2, 137)
@@ -216,23 +248,32 @@ SIDEWINDER = f"""startState('Sidewinder')
   setSpeedY(0)
   Afterimage(1)
   sprite('az440_12', 3)
-  distortionSuperFlashSettings(122, -1, 0)
+  distortionSuperFlashSettings({SW_FREEZE}, -1, 0)
   addHeat(-5000)
   createObject('EMB', 0)
-  sprite('az440_13', 6)
+  voiceLine('{SW_VOICE}')
+@OD  CharacterFlash(-922799616, 12, 1)
+@OD  createObject('440Aura', -1)
+@OD  screenShake(1000, 5000)
+@OD  commonSfx('019_quake_1')
+@NO  sprite('az440_13', {SW_HOLD})
+@SHAKE
   sprite('az440_14', 2)
-  createObject('BrustDD_SlashEff3', -1)
-  setSpeedX(-{SW_SPEED})
+  createObject('@EFFECT', -1)
+  commonSfx('016_explode_2')
   sprite('az440_15', 2)
   sprite('az440_16', 2)
   enableInvuln(0)
   sprite('az440_17', 3)
-  setSpeedXPercent(25)
+  commonSfx('025_cleanhit_grap')
+  commonSfx('025_cleanhit_grap')
   sprite('az440_18', 3)
   haltMomentum(1)
+@OD  TriggerUponForState('440Aura', 32)
   sprite('az440_19', 3)
   sprite('az440_18', 3)
   sprite('az440_19', 3)
+@OD  CharacterFlash(-16777216, 12, 1)
   sprite('az440_20', 3)
   sprite('az440_21', 3)
   Afterimage(0)
@@ -248,20 +289,22 @@ SIDEWINDER = f"""startState('Sidewinder')
   endSprite()
   gotoLabel(1)
   label(9)
-  sprite('az024_00', 4)
+  sprite('az024_00', 2)
   clearUpon(2)
   landingEffect(100, 1, 0)
   haltMomentum(1)
-  sprite('az024_01', 4)
-  sprite('az024_02', 4)
-  sprite('az024_03', 4)
-  sprite('az024_04', 4)
+  sprite('az024_02', 2)
+  sprite('az024_04', 2)
 endState()""".split('\n')
 
-SIDEWINDER_OD = [l.replace("startState('Sidewinder')", "startState('Sidewinder_OD')")
+_SIDEWINDER = [x for l in _SIDEWINDER for x in (SW_SHAKE if l == '@SHAKE' else [l])]
+SIDEWINDER = [l.replace('@NO', '').replace('@EFFECT', 'BrustDD_SlashEff3') for l in _SIDEWINDER if not l.startswith('@OD')]
+SIDEWINDER_OD = [l.replace('@OD', '').replace('@EFFECT', 'BrustDD_SlashEff3Ex')
+                 .replace("startState('Sidewinder')", "startState('Sidewinder_OD')")
                  .replace(f'damage({SW_DAMAGE})', f'damage({SW_DAMAGE_OD})')
-                 .replace('setMinimumDamagePercent(35)', 'setMinimumDamagePercent(40)') for l in SIDEWINDER]
-assert sum(a != b for a, b in zip(SIDEWINDER, SIDEWINDER_OD)) == 3
+                 .replace('setMinimumDamagePercent(35)', 'setMinimumDamagePercent(40)') for l in _SIDEWINDER if not l.startswith('@NO')]
+assert len(SIDEWINDER_OD) - len(SIDEWINDER) == 5 + 2 + len(SW_SHAKE) - 1
+assert sum(int(l.split(', ')[1][:-1]) for l in SIDEWINDER_OD if l.startswith("  sprite('az440_13'")) == SW_HOLD
 
 
 def azrael(data, sizes_path, generations):
@@ -276,6 +319,12 @@ def azrael(data, sizes_path, generations):
     # j.2C : hard knockdown au hit en l'air (24 frames), avant les subroutines comme les autres réglages du coup.
     t.replace('NmlAtkAIR2C', '    hitAirPushbackY(-58000)', ['    hitAirPushbackY(-58000)', '    hardKnockdownDuration(1)'],
               'NmlAtkAIR2C : hardKnockdownDuration 1')
+    # j.2C sans special cancel, toujours annulable en super (l'utilisateur, 26/12/2026) : enableSpecialCancel(0), comme son 2C
+    # et son 6C dans le jeu ; ses seuls supers en l'air (Sidewinder et sa version OD) ajoutés en addChainCancelOption pour
+    # que le super cancel reste sûr. Ses annulations de weakpoint (HomingCancel, BoostCancel) ne changent pas.
+    t.replace('NmlAtkAIR2C', '    hardKnockdownDuration(1)', ['    hardKnockdownDuration(1)', '    enableSpecialCancel(0)',
+              "    addChainCancelOption('Sidewinder')", "    addChainCancelOption('Sidewinder_OD')"],
+              'NmlAtkAIR2C : enableSpecialCancel 0, super cancel en Sidewinder / Sidewinder_OD')
 
     # 214B : version CF1 (branche var 11 = 8 de Generations) : P1 80 au lieu de 70, pas de haltMomentum au début du
     # guard point.

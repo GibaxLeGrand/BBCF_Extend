@@ -7,11 +7,15 @@ A balance mod for BlazBlue Centralfiction (Steam, build 11073075), based on the 
   new aerial super, j.632146D.
 - **Ragna**: health, 2A, 5B, 6D, 214B, j.214A, j.214C, j.D, 623D, Overdrive.
 - **Azrael**: 6A, j.2C, 214B, 623B, j.214B, j.214C, j.236236D, Overdrive.
+- **Hazama**: a new aerial super, j.236236B (his CPEX j.214B with a big ground bounce), and an invincible 236236B.
+- **Terumi**: health, 2A, 2B, 214D, a Counter Assault on his 5B, and Hazama's CPEX j.214B as a new j.214B.
 - **Jubei**: health, 6A, 2A, j.236D, j.214D, 236236D.
 - **Naoto**: new j.4C and j.2C, a stronger j.632146B after an air dash, and j.2C bounces in Overdrive.
+- **Tsubaki**: more untech on j.B, j.C and j.CC, faster 5D / 2D charge startup, and her CPEX 22B back as 22C and 22CD
+  (C+D), rekka included.
 - **System**: Crush Trigger +2 on Barrier and cancellable, bigger burst. The following come from `extend.ini`:
   double jump and air dash given back after an air instant block and after an air tech, burst in blockstun
-  (A+B+D, B+C+D or A+C+D), shorter proximity guard, Active Flow still possible after a burst.
+  (D with two of A, B, C, so Barrier then D bursts; A+B+C+D stays the Overdrive), shorter proximity guard, Active Flow still possible after a burst.
 
 ## It runs on the Improvement Mod fork
 
@@ -36,7 +40,7 @@ You need:
   else, put its path in the `BBCF_NOTES` environment variable;
 - the fork (for `tests/scripts/opcode_sizes.txt`, and to play);
 - [bbscript](https://github.com/super-continent/bbscript) 1.5.8;
-- the Generations Mod zip (`generationsmodrelease_*.zip`), which Ragna's j.214A and Azrael's CF1 623B come from.
+- the Generations Mod zip (`generationsmodrelease_*.zip`), which Ragna's j.214A, Azrael's CF1 623B and Terumi's j.214B (Hazama's CPEX one) come from.
   It is only read.
 
 ```
@@ -52,7 +56,7 @@ Extend in game for the characters you want and for the common script, which is t
 | File | Purpose |
 |---|---|
 | `outils/extend.py` | Builds the Extend version |
-| `outils/extend_ragna.py`, `extend_azrael.py`, `extend_jubei.py`, `extend_naoto.py` | Ragna's, Azrael's, Jubei's and Naoto's changes, called by `extend.py` |
+| `outils/extend_ragna.py`, `extend_azrael.py`, `extend_hazama.py`, `extend_terumi.py`, `extend_jubei.py`, `extend_naoto.py`, `extend_tsubaki.py` | Ragna's, Azrael's, Hazama's, Terumi's, Jubei's, Naoto's and Tsubaki's changes, called by `extend.py` |
 | `outils/extend2_bang.py` | Bang's j.632146D in bbscript format, added by `extend.py` |
 | `outils/command_list.py`, `command_list_bn.json` | The pause menu command list: read it, and add Bang's j.632146D to it ([docs/command-list.md](docs/command-list.md), in French) |
 | `outils/notes.py` | Finds the notes repository |

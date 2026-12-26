@@ -14,6 +14,7 @@ import texte  # noqa: E402
 from scr_tool import read_pac  # noqa: E402
 
 GENERATIONS_PAC = 'GenerationsModRelease/Char/char_{}_scr.pac'
+BELIAL_BOUNCE = 40  # Belial Edge en Overdrive, hauteur du ground bounce (mon chiffre)
 
 # Overdrive façon Strive : au contact (hit ou garde), spéciaux annulables en spécial, en dash et en air dash. Le doc dit
 # « la suite, ou le move s'il n'en a pas » : les moves qui ont une suite n'y sont pas. AntiAir2nd non plus : ses suites
@@ -148,14 +149,19 @@ def ragna(data, sizes_path, generations):
     # pour des boucles de j.D ; pas de baisse de dégâts quand il revient dans un combo.
     # Startup : rg253_00 à _03 (3 frames chacun), le coup sort frame 13. rg253_00 3 -> 2 : frame 12. En Overdrive,
     # `SpriteCall('', 2, 2, 58)` (variable 58 = 1 en OD, posée dans l'upon(0)) donne déjà 2 frames à rg253_00 et _01 :
-    # l'OD ne change pas (**[déduit]** du sens de SpriteCall).
+    # l'OD ne change pas (**[déduit]** du sens de SpriteCall). Puis startup 11 à la demande de l'utilisateur le 26/12/2026 :
+    # rg253_03 3 -> 2 (pas _00 : en OD, SpriteCall le remettrait à 2 et l'OD perdrait sa frame d'avance) ; l'OD passe à 10.
     t.replace('NmlAtkAIR5D', "  sprite('rg253_00', 3)", "  sprite('rg253_00', 2)", 'NmlAtkAIR5D : startup 13 -> 12 hors OD, rg253_00 3 -> 2',
               inside_upon0=False)
-    # Recovery après le coup : rg253_05 à _12 = 2+2+2+3+3+3+3+2 = 20 ; _08 à _11 3 -> 2 : 16 ; puis 15 à la demande de
-    # l'utilisateur le 26/12/2026 (_12 2 -> 1).
-    for n in ('08', '09', '10', '11'):
+    t.replace('NmlAtkAIR5D', "  sprite('rg253_03', 3)", "  sprite('rg253_03', 2)", 'NmlAtkAIR5D : startup 12 -> 11 (OD 11 -> 10), rg253_03 3 -> 2',
+              inside_upon0=False)
+    # Recovery après le coup : rg253_05 à _12 = 2+2+2+3+3+3+3+2 = 20 ; _08 à _11 3 -> 2 : 16 ; puis 15 (_12 2 -> 1) et 14
+    # (_11 3 -> 1 au lieu de 2) à la demande de l'utilisateur le 26/12/2026.
+    for n in ('08', '09', '10'):
         t.replace('NmlAtkAIR5D', f"  sprite('rg253_{n}', 3)", f"  sprite('rg253_{n}', 2)", f'NmlAtkAIR5D : recovery -1, rg253_{n} 3 -> 2',
                   inside_upon0=False)
+    t.replace('NmlAtkAIR5D', "  sprite('rg253_11', 3)", "  sprite('rg253_11', 1)", 'NmlAtkAIR5D : recovery -2, rg253_11 3 -> 1 (recovery 14)',
+              inside_upon0=False)
     t.replace('NmlAtkAIR5D', "  sprite('rg253_12', 2)", "  sprite('rg253_12', 1)", 'NmlAtkAIR5D : recovery -1, rg253_12 2 -> 1 (recovery 15)',
               inside_upon0=False)
     # Hitstun : pas de chiffre dans le doc. Au sol, niveau 3 = 17 -> 20 (mon chiffre) ; en l'air, untech 22 -> 38
@@ -197,6 +203,17 @@ def ragna(data, sizes_path, generations):
     assert reg.count('    moveInput(22)') == 1
     reg = [l.replace("'AirAssault'", "'BelialEdge'").replace('moveInput(22)', 'moveInput(4)') for l in reg]
     t.insert(j + 1, reg, 'registerMove BelialEdge : comme AirAssault, 214 + A en l\'air')
+
+    # Belial Edge en Overdrive : ground bounce où qu'il touche (demandé le 26/12/2026, « comme sur CPEX/Unlimited » ; le
+    # Belial Edge de CPEX dans Generations, AirAssaultCPEX, n'en écrit pas : il est comme celui de CF). Même bloc que
+    # l'Overdrive du 214D de Ragna (JumpAssault) : sous if(2, 110), groundHitAction(17) (au sol aussi, comme son
+    # airHitAction) et groundBounceCount(1). Hauteur 40 : mon chiffre (JumpAssault 50, AirAssault 30). Dans la piqué
+    # (l'adversaire est déjà poussé vers le bas, hitAirPushbackY -60000) et dans l'onde à l'atterrissage (rg411_08).
+    od = ['    if(2, 110)', '      groundHitAction(17)', '      groundBounceCount(1)', f'      groundBounceHeight({BELIAL_BOUNCE})', '    endIf()']
+    i = t.find('BelialEdge', '    hitGravity(0)')
+    t.insert(i + 1, od, f'BelialEdge : en Overdrive, ground bounce {BELIAL_BOUNCE} (groundHitAction 17), piqué')
+    i = t.find('BelialEdge', '  enemyHitstopAddition(0, 0, 5)')
+    t.insert(i + 1, [line[2:] for line in od], f'BelialEdge : en Overdrive, ground bounce {BELIAL_BOUNCE} (groundHitAction 17), onde à l\'atterrissage')
 
     # Air dash d'Overdrive : nouveau state après ShortDash, enregistré comme lui (66, move de suite) mais en l'air.
     t.insert(t.span('ShortDash')[1] + 1, [''] + SHORT_AIR_DASH, 'ShortAirDash : nouveau state (air dash d\'Overdrive)')

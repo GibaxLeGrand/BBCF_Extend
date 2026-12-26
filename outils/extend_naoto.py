@@ -19,14 +19,17 @@ BOXES = [('nt212_07', 'nt212_07ex01', [(3, *FRONT)]), ('nt212_08', 'nt212_08ex01
 OD_BOUNCE_J2C = 30       # j.2C en Overdrive : ground bounce (mon chiffre)
 SUPER_BOUNCE = 40        # j.632146B après un air dash : ground bounce (mon chiffre ; 214B de Ragna : 50)
 
+# 26/12/2026, à la demande de l'utilisateur : jump cancel au contact (enableJumpCancel, comme ses autres coups en l'air),
+# recovery 12 -> 16 (nt212_09 à _12 3 -> 4) et untech 30 -> 36. Mes chiffres.
 AIR_4C = """startState('NmlAtkAIR4C')
   upon(0)
     airNormal()
     attackLevel(4)
     proration1(80)
     damage(800)
-    untechDuration(30)
+    untechDuration(36)
     hitstunDuration(25)
+    enableJumpCancel(1)
   endUpon()
   sprite('nt212_04', 3)
   sprite('nt212_05', 3)
@@ -34,12 +37,12 @@ AIR_4C = """startState('NmlAtkAIR4C')
   sprite('nt212_06', 3)
   sprite('nt212_07ex01', 2)
   sprite('nt212_08ex01', 2)
-  sprite('nt212_09', 3)
+  sprite('nt212_09', 4)
   recoveryState()
   op2063()
-  sprite('nt212_10', 3)
-  sprite('nt212_11', 3)
-  sprite('nt212_12', 3)
+  sprite('nt212_10', 4)
+  sprite('nt212_11', 4)
+  sprite('nt212_12', 4)
 endState()"""
 
 AIR_2C = f"""startState('NmlAtkAIR2C')
@@ -93,7 +96,7 @@ def naoto(data, sizes_path):
     # mes chiffres. Après NmlAtkAIR5C.
     start, end = t.span('NmlAtkAIR5C')
     t.insert(end + 1, AIR_4C.split('\n') + AIR_2C.split('\n'),
-             'NmlAtkAIR4C et NmlAtkAIR2C : nouveaux states (j.4C : coup de pied du 6C, hitbox devant en plus ; j.2C : '
+             'NmlAtkAIR4C et NmlAtkAIR2C : nouveaux states (j.4C : coup de pied du 6C, hitbox devant en plus, jump cancel, recovery 16, untech 36 ; j.2C : '
              f'coup de pied d\'Inferno Divider, pas de knockdown au sol, ground bounce {OD_BOUNCE_J2C} en Overdrive)')
     # Enregistrés (sous-routine MatchInit) après le j.C, comme le j.4C et le j.2C d'Amane (codes 780 et 778 : 768 + direction - 1 + 9 en l'air).
     i = [k for k, l in enumerate(t.lines) if l == "  registerMove('NmlAtkAIR5C', 781)"]
@@ -129,5 +132,15 @@ def naoto(data, sizes_path):
     for st in ('UltimateAirAssault', 'UltimateAirAssaultOD'):
         a, b = t.upon0(st)
         t.insert(b, AFTER_AIR_DASH, f'{st} : ground bounce {SUPER_BOUNCE} si un air dash a eu lieu dans ce saut (variable {AIR_DASH_VAR})')
+    # j.623C et j.623D (Inferno Divider en l'air) : version améliorée si Naoto a fait un air dash dans ce saut (demandé le
+    # 26/12/2026 ; même règle que le j.632146B, variable 60, même avec des coups entre). Dans le jeu, l'amélioration
+    # est celle d'après un dash : la variable 4 compte les frames depuis le dash (26 pendant le dash, puis -2 par
+    # frame, -1 en Overdrive), les deux states la copient dans la variable 2 (vitesse, coups en plus, images rémanentes)
+    # et la 59 (lue par la suite, `AntiAir2nd`). En l'air, seul l'air dash avant en Overdrive la remplit : hors OD,
+    # pas d'Inferno Divider amélioré en l'air. Ici, la 2 et la 59 à 1 si la variable 60 l'est, avant leur premier test.
+    for st in ('AntiAirC_Air', 'AntiAirD_Air'):
+        i = t.find(st, '    storeValue(2, 2, 2, 4)')
+        t.insert(i + 1, [f'    if(2, {AIR_DASH_VAR})', '      storeValue(2, 59, 0, 1)', '      storeValue(2, 2, 0, 1)', '    endIf()'],
+                 f'{st} : version améliorée (variables 2 et 59) si un air dash a eu lieu dans ce saut (variable {AIR_DASH_VAR})')
 
     return texte.to_binary('\n'.join(t.lines), sizes, names, kinds), t.log

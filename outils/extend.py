@@ -4,8 +4,8 @@ Jubei, Naoto et le système.
     python -I outils/extend.py <dossier BBCF> <opcode_sizes.txt du fork> <dossier de sortie> <zip de Generations Mod>
         <bbscript.exe>
 
-Le zip de Generations Mod (generationsmodrelease_*.zip) donne le j.214A de Ragna et le 623B CF1 d'Azrael (voir
-extend_ragna.py et extend_azrael.py) ; il est lu, rien n'y est exécuté. bbscript (super-continent, 1.5.8 testé) sert
+Le zip de Generations Mod (generationsmodrelease_*.zip) donne le j.214A de Ragna, le 623B CF1 d'Azrael et le j.214B
+d'Hazama de CPEX pour Terumi (voir extend_ragna.py, extend_azrael.py et extend_terumi.py) ; il est lu, rien n'y est exécuté. bbscript (super-continent, 1.5.8 testé) sert
 au j.632146D de Bang, écrit au format de bbscript dans extend2_bang.py : le scr_bn.bin construit ici est décompilé, le
 super ajouté, puis recompilé. Ce super et le Counter Assault plus bas (char_bn_col.pac) faisaient la version Extend2
 jusqu'au 26/12/2026 ; une seule version Extend depuis, à la demande de l'utilisateur.
@@ -27,6 +27,9 @@ from extend_jubei import jubei  # noqa: E402
 from extend2_bang import LOG as SUPER_LOG, add_super  # noqa: E402
 from sprite_bis import copy_sprite, copy_sprites  # noqa: E402
 from extend_naoto import BOXES as NAOTO_BOXES, naoto  # noqa: E402
+from extend_tsubaki import tsubaki  # noqa: E402
+from extend_hazama import hazama  # noqa: E402
+from extend_terumi import terumi  # noqa: E402
 
 # Persos jouables (les boss_* ne sont pas touchés).
 TAGS = 'am ar az bl bn ca ce es ha hb hz iz jb jn kg kk lc ma mi mk mu no nt ny ph pt rc rg rl rm su tb tg tk tm vh'.split()
@@ -291,6 +294,13 @@ def main():
             data, log = jubei(data, sys.argv[2])
         if tag == 'nt':
             data, log = naoto(data, sys.argv[2])
+        if tag == 'tb':
+            data, log = tsubaki(data, sys.argv[2])
+        if tag == 'tm':  # Terumi aussi (effet du j.214B, pris dans le script d'objets d'Hazama)
+            data, tm_ea, log = terumi(data, entries(os.path.join(char, 'char_tm_scr.pac'))['scr_tmea.bin'],
+                                      entries(os.path.join(char, 'char_hz_scr.pac'))['scr_hzea.bin'], sys.argv[2], generations)
+        if tag == 'hz':  # Hazama change aussi son script d'objets (clones du j.236236B)
+            data, hz_ea, log = hazama(data, entries(os.path.join(char, 'char_hz_scr.pac'))['scr_hzea.bin'], sys.argv[2])
         s = Scr(data, sizes, name)
         if tag == 'bn':
             bang(s)
@@ -303,6 +313,10 @@ def main():
         if log:
             report.append(f'{name} {write(out, name, result)} : {len(log)} changements')
             report += ['    ' + x for x in log if x]
+        if tag == 'hz':
+            report.append(f'scr_hzea.bin {write(out, "scr_hzea.bin", hz_ea)} : clones du j.236236B (voir scr_hz.bin)')
+        if tag == 'tm':
+            report.append(f'scr_tmea.bin {write(out, "scr_tmea.bin", tm_ea)} : effet du j.214B (voir scr_tm.bin)')
     col, log = copy_sprite(os.path.join(char, 'char_bn_col.pac'), 'bn201_04', 'bn201_04ex01', [COUNTER_ASSAULT_HITBOX])
     report.append(f'char_bn_col.pac {write(out, "char_bn_col.pac", col)} : celui du jeu plus bn201_04ex01.jonbin (copie de bn201_04, '
                   'hitbox -283,-284 228x194\n    au lieu de 228x119 : descend à 90 px du sol au lieu de 165), sprite actif du Counter Assault')
@@ -325,10 +339,10 @@ def main():
     report.append('extend.ini : air_ib_options = 1, air_tech_options = 1 (instant block et tech en l\'air rendent double '
                   'saut et air dash), blockstun_burst = 1, proximity_guard = extend, burst_active_flow = 1 (DLL du fork)')
     with open(os.path.join(out, 'version.ini'), 'x', encoding='utf-8') as f:
-        f.write('name=Extend (Bang, Ragna, Azrael, Jubei, Naoto + systeme)\nauthor=Extend\n'
+        f.write('name=Extend (Bang, Ragna, Azrael, Hazama, Terumi, Jubei, Naoto, Tsubaki + systeme)\nauthor=Extend\n'
                 'notes=Google Docs Extend : Bang (5A 5B 2B 6C 3C j.D j.623B j.632146D backdash chopes, dash du FRKZ, Counter '
                 'Assault plus bas), Ragna (sante, 2A 5B 6D '
-                '214B j.214A j.214C j.D 623D, Overdrive), Azrael (6A j.2C 214B 623B j.214B j.214C j.236236D, Overdrive), Jubei (sante, 6A 2A j.236D j.214D 236236D), Naoto (j.4C j.2C j.632146B apres air dash, Overdrive), Crush Trigger +2 sur Barrier '
+                '214B j.214A j.214C j.D 623D, Overdrive), Azrael (6A j.2C 214B 623B j.214B j.214C j.236236D, Overdrive), Hazama (j.236236B, 236236B invincible), Terumi (sante, 2A 2B 214D Counter Assault, j.214B de CPEX avec son effet), Jubei (sante, 6A 2A j.236D j.214D 236236D), Naoto (j.4C j.2C j.632146B apres air dash, Overdrive), Tsubaki (j.B j.C j.CC 5D 2D, 22C et 22CD de CPEX), Crush Trigger +2 sur Barrier '
                 'et annulable, air tech et instant block aerien rendent les options, burst plus gros, burst en garde, proximity guard '
                 'plus courte, Active Flow apres burst\n')
     with open(os.path.join(out, 'changements.txt'), 'x', encoding='utf-8') as f:
