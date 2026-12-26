@@ -1,59 +1,59 @@
 # BBCF Extend
 
-Mod d'équilibrage pour BlazBlue Centralfiction (Steam, build 11073075), tiré du Google Docs
-« Blazblue Centralfiction 3.0 / Extend » (lien et détail dans [docs/equilibrage.md](docs/equilibrage.md)).
+A balance mod for BlazBlue Centralfiction (Steam, build 11073075), based on the Google Doc
+"Blazblue Centralfiction 3.0 / Extend" (link and details in [docs/equilibrage.md](docs/equilibrage.md)).
 
-- **Bang** : 5A, 5B, 2B, 6C, 3C, j.D, j.623B, backdash, chopes, dash du Fu-Rin-Ka-Zan, Counter Assault plus bas, et un
-  nouveau super aérien, le j.632146D.
-- **Ragna** : santé, 2A, 5B, 6D, 214B, j.214A, j.214C, j.D, 623D, Overdrive.
-- **Azrael** : 6A, j.2C, 214B, 623B, j.214B, j.214C, j.236236D, Overdrive.
-- **Jubei** : santé, 6A, 2A, j.236D, j.214D, 236236D.
-- **Naoto** : nouveaux j.4C et j.2C, j.632146B renforcé après un air dash, j.2C qui rebondit en Overdrive.
-- **Système** : Crush Trigger +2 sur la Barrier et annulable, burst plus gros. Ce qui suit passe par `extend.ini` :
-  double saut et air dash rendus après un instant block en l'air et après un tech aérien, burst en blockstun
-  (A+B+D, B+C+D ou A+C+D), proximity guard plus courte, Active Flow encore possible après un burst.
+- **Bang**: 5A, 5B, 2B, 6C, 3C, j.D, j.623B, backdash, throws, Fu-Rin-Ka-Zan dash, a lower Counter Assault, and a
+  new aerial super, j.632146D.
+- **Ragna**: health, 2A, 5B, 6D, 214B, j.214A, j.214C, j.D, 623D, Overdrive.
+- **Azrael**: 6A, j.2C, 214B, 623B, j.214B, j.214C, j.236236D, Overdrive.
+- **Jubei**: health, 6A, 2A, j.236D, j.214D, 236236D.
+- **Naoto**: new j.4C and j.2C, a stronger j.632146B after an air dash, and j.2C bounces in Overdrive.
+- **System**: Crush Trigger +2 on Barrier and cancellable, bigger burst. The following come from `extend.ini`:
+  double jump and air dash given back after an air instant block and after an air tech, burst in blockstun
+  (A+B+D, B+C+D or A+C+D), shorter proximity guard, Active Flow still possible after a burst.
 
-## Il tourne avec le fork d'Improvement Mod
+## It runs on the Improvement Mod fork
 
-Extend est une **version de scripts** du fork
-[GibaxLeGrand/BBCF-Improvement-Mod](https://github.com/GibaxLeGrand/BBCF-Improvement-Mod) (branche `script-versions`).
-Le fork charge les scripts d'Extend sans toucher aux fichiers du jeu et applique les règles de `extend.ini`. On choisit
-Extend perso par perso en jeu, et on peut l'éditer en direct dans l'overlay. En ligne, il n'est actif que si les deux
-joueurs ont la même version, et jamais en ranked. Une version qui n'a pas besoin de l'IM viendra plus tard.
+Extend is a **script version** for the fork
+[GibaxLeGrand/BBCF-Improvement-Mod](https://github.com/GibaxLeGrand/BBCF-Improvement-Mod) (branch `script-versions`).
+The fork loads Extend's scripts without touching the game's files and applies the rules in `extend.ini`. You pick
+Extend per character in game, and you can edit it live in the overlay. Online, it is only active when both players
+have the same version, and never in ranked. A version that does not need the Improvement Mod will come later.
 
-## Rien du jeu dans ce dépôt
+## Nothing from the game in this repository
 
-Les outils fabriquent Extend à partir des fichiers de **votre** jeu. Chaque changement vérifie d'abord la valeur
-d'origine, et l'outil s'arrête si elle ne correspond pas. Les scripts construits restent sur votre poste.
+The tools build Extend from **your own** game files. Each change first checks the original value, and the tool stops
+if it does not match. The built scripts stay on your machine.
 
-## Construire
+## Building
 
-Il faut :
+You need:
 
-- Python 3 ;
-- le dépôt de notes [BBCF3.0_GGX4_BBTAG_Notes](https://github.com/GibaxLeGrand/BBCF3.0_GGX4_BBTAG_Notes) cloné à côté de
-  celui-ci : il fournit les outils génériques (`scr_tool.py`, `texte.py`, `sprite_bis.py`). Ailleurs, donner son
-  chemin dans la variable `BBCF_NOTES` ;
-- le fork (pour `tests/scripts/opcode_sizes.txt`, et pour jouer) ;
-- [bbscript](https://github.com/super-continent/bbscript) 1.5.8 ;
-- le zip de Generations Mod (`generationsmodrelease_*.zip`), d'où viennent le j.214A de Ragna et le 623B CF1 d'Azrael.
-  Il est seulement lu.
+- Python 3;
+- the notes repository [BBCF3.0_GGX4_BBTAG_Notes](https://github.com/GibaxLeGrand/BBCF3.0_GGX4_BBTAG_Notes), cloned
+  next to this one: it provides the generic tools (`scr_tool.py`, `texte.py`, `sprite_bis.py`). If it is somewhere
+  else, put its path in the `BBCF_NOTES` environment variable;
+- the fork (for `tests/scripts/opcode_sizes.txt`, and to play);
+- [bbscript](https://github.com/super-continent/bbscript) 1.5.8;
+- the Generations Mod zip (`generationsmodrelease_*.zip`), which Ragna's j.214A and Azrael's CF1 623B come from.
+  It is only read.
 
 ```
-python -I outils/extend.py <dossier BBCF> <fork>/tests/scripts/opcode_sizes.txt <sortie> <generationsmodrelease_*.zip> <bbscript.exe>
+python -I outils/extend.py <BBCF folder> <fork>/tests/scripts/opcode_sizes.txt <output> <generationsmodrelease_*.zip> <bbscript.exe>
 ```
 
-Le dossier `<sortie>/Extend` contient les scripts, les boîtes de Bang et de Naoto, `extend.ini`, `version.ini` et `changements.txt`
-(ce qui a été changé, valeur par valeur). Copiez-le dans `<dossier BBCF>/BBCF_IM/ScriptVersions/`, puis choisissez
-Extend en jeu pour les persos voulus et pour « commun » : c'est ce dernier qui lit `extend.ini`.
+The `<output>/Extend` folder holds the scripts, Bang's and Naoto's boxes, `extend.ini`, `version.ini` and
+`changements.txt` (every change, value by value). Copy it into `<BBCF folder>/BBCF_IM/ScriptVersions/`, then pick
+Extend in game for the characters you want and for the common script, which is the one that reads `extend.ini`.
 
-## Contenu
+## Contents
 
-| Fichier | Rôle |
+| File | Purpose |
 |---|---|
-| `outils/extend.py` | Construit la version Extend |
-| `outils/extend_ragna.py`, `extend_azrael.py`, `extend_jubei.py`, `extend_naoto.py` | Les changements de Ragna, Azrael, Jubei et Naoto, appelés par `extend.py` |
-| `outils/extend2_bang.py` | Le j.632146D de Bang au format de bbscript, ajouté par `extend.py` |
-| `outils/command_list.py`, `command_list_bn.json` | La command list du menu de pause : la lire, y ajouter le j.632146D de Bang ([docs/command-list.md](docs/command-list.md)) |
-| `outils/notes.py` | Trouve le dépôt de notes |
-| `docs/equilibrage.md` | Chaque point du Google Docs, comment il est fait et ce qui reste à vérifier en jeu |
+| `outils/extend.py` | Builds the Extend version |
+| `outils/extend_ragna.py`, `extend_azrael.py`, `extend_jubei.py`, `extend_naoto.py` | Ragna's, Azrael's, Jubei's and Naoto's changes, called by `extend.py` |
+| `outils/extend2_bang.py` | Bang's j.632146D in bbscript format, added by `extend.py` |
+| `outils/command_list.py`, `command_list_bn.json` | The pause menu command list: read it, and add Bang's j.632146D to it ([docs/command-list.md](docs/command-list.md), in French) |
+| `outils/notes.py` | Finds the notes repository |
+| `docs/equilibrage.md` | Every point of the Google Doc, how it is done, and what is left to check in game |

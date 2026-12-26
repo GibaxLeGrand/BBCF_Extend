@@ -197,13 +197,13 @@ def bang(s):
     s.sprite('CmnActBDash', 'bn033_12', 0, 3, 2, 'atterrissage -1')
     # Chope au sol (avant et arrière, même coup de pied final) : envoie plus haut et plus loin (le doc : corrige le cas
     # où Bang, dans le coin, chope l'adversaire vers l'extérieur). Coup de pied (bn311_03) : hitAirPushbackX 56000 ->
-    # 64000, hitAirPushbackY 12000 -> 20000. Mes chiffres, à régler en jeu.
+    # 58000, hitAirPushbackY 12000 -> 13000 : chiffres de l'utilisateur le 26/12/2026 (64000 et 20000 avant, les miens).
     for st in ('ThrowExe', 'BackThrowExe'):
-        s.set(s.find(st, 9070, 56000), 0, 56000, 64000, f'{st} : coup de pied, hitAirPushbackX 56000 -> 64000')
-        s.set(s.find(st, 9082, 12000), 0, 12000, 20000, f'{st} : coup de pied, hitAirPushbackY 12000 -> 20000')
+        s.set(s.find(st, 9070, 56000), 0, 56000, 58000, f'{st} : coup de pied, hitAirPushbackX 56000 -> 58000')
+        s.set(s.find(st, 9082, 12000), 0, 12000, 13000, f'{st} : coup de pied, hitAirPushbackY 12000 -> 13000')
     # Chope en l'air : knockdown plus long, pour suivre plus facilement depuis haut. Coup final : untechDuration 49 -> 65
     # (l'adversaire ne peut plus tech avant de toucher le sol quand c'est fait haut), groundSlideUntech 30 -> 40
-    # (glissade au sol plus longue). Mes chiffres, à régler en jeu.
+    # (glissade au sol plus longue). Mes chiffres, validés par l'utilisateur le 26/12/2026 (« la air throw est nice »).
     s.set(s.find('AirThrowExe', 9166, 49), 0, 49, 65, 'AirThrowExe : coup final, untechDuration 49 -> 65')
     s.set(s.find('AirThrowExe', 9202, 30), 0, 30, 40, 'AirThrowExe : coup final, groundSlideUntech 30 -> 40')
 

@@ -72,14 +72,9 @@ AIR_2C = f"""startState('NmlAtkAIR2C')
   sprite('nt406_10', 3)
 endState()"""
 
+AIR_DASH_VAR = 60        # variable libre (59 à 63 : par objet ; Naoto ne se sert pas de 60, ni ses effets)
 AFTER_AIR_DASH = [
-    "    checkPreviousStateName('CmnActAirFDash')",
-    '    if(2, 0)',
-    '      groundBounceCount(1)',
-    f'      groundBounceHeight({SUPER_BOUNCE})',
-    '    endIf()',
-    "    checkPreviousStateName('CmnActAirBDash')",
-    '    if(2, 0)',
+    f'    if(2, {AIR_DASH_VAR})',
     '      groundBounceCount(1)',
     f'      groundBounceHeight({SUPER_BOUNCE})',
     '    endIf()',
@@ -114,12 +109,25 @@ def naoto(data, sizes_path):
         i = t.find(st, "    addChainCancelOption('NmlAtkAIR5C')")
         t.insert(i + 1, ["    addChainCancelOption('NmlAtkAIR4C')", "    addChainCancelOption('NmlAtkAIR2C')"],
                  f'{st} : chaîne aussi en j.4C et j.2C')
+    # Gatling j.C > j.4C et j.C > j.2C (demandé le 26/12/2026), à côté de son j.C > j.D.
+    i = t.find('NmlAtkAIR5C', "    addChainCancelOption('NmlAtkAIR5D')")
+    t.insert(i + 1, ["    addChainCancelOption('NmlAtkAIR4C')", "    addChainCancelOption('NmlAtkAIR2C')"],
+             'NmlAtkAIR5C : gatling en j.4C et j.2C (en plus du j.D)')
 
-    # j.632146B : fait juste après un air dash (avant ou arrière), le coup qui plaque au sol fait un ground bounce.
-    # `checkPreviousStateName` met 1 dans la variable 0 si le state d'avant porte ce nom (comme dans AntiAir2nd).
-    # « Après un air dash » compris comme « en annulant l'air dash » : **[déduit]**, à confirmer avec l'utilisateur.
+    # j.632146B : si Naoto a fait un air dash (avant ou arrière) dans ce saut, même avec des coups entre (choix de
+    # l'utilisateur le 26/12/2026), le coup qui plaque au sol fait un ground bounce. L'air dash met la variable 60 à 1 ;
+    # elle revient à 0 dès qu'il est au sol : OnFrameStep (chaque frame) avec la variable 37 (au sol), comme le
+    # OnFrameStep de Hakumen remet ses variables 65 et 66 à 0 à l'atterrissage.
+    for st, first in (('CmnActAirFDash', 'nt035_00'), ('CmnActAirBDash', 'nt036_00')):
+        i = t.find(st, f"  sprite('{first}', 3)")
+        t.insert(i + 1, [f'  storeValue(2, {AIR_DASH_VAR}, 0, 1)'], f'{st} : variable {AIR_DASH_VAR} = 1 (air dash fait dans ce saut)')
+    start = [k for k, l in enumerate(t.lines) if l == "startSubroutine('OnFrameStep')"]
+    assert len(start) == 1, start
+    end = next(k for k in range(start[0], len(t.lines)) if t.lines[k] == 'endSubroutine()')
+    t.insert(end, ['  if(2, 37)', f'    storeValue(2, {AIR_DASH_VAR}, 0, 0)', '  endIf()'],
+             f'OnFrameStep : variable {AIR_DASH_VAR} = 0 au sol (variable 37)')
     for st in ('UltimateAirAssault', 'UltimateAirAssaultOD'):
         a, b = t.upon0(st)
-        t.insert(b, AFTER_AIR_DASH, f'{st} : ground bounce {SUPER_BOUNCE} si fait en annulant un air dash')
+        t.insert(b, AFTER_AIR_DASH, f'{st} : ground bounce {SUPER_BOUNCE} si un air dash a eu lieu dans ce saut (variable {AIR_DASH_VAR})')
 
     return texte.to_binary('\n'.join(t.lines), sizes, names, kinds), t.log

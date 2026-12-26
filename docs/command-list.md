@@ -202,7 +202,7 @@ Copy-Item "D:\Steam\steamapps\common\BlazBlue Centralfiction\data\localize\eng_i
 (Get-FileHash D:\_bbcf_30\sauvegarde_localize\eng_idlist.txt).Hash   # doit valoir BF45B358...C043
 ```
 ```powershell
-python -I D:\_bbcf_30\BBCF3.0_GGX4_BBTAG_Notes\outils\command_list.py ajouter D:\_bbcf_30\sauvegarde_localize\eng_idlist.txt D:\_bbcf_30\BBCF3.0_GGX4_BBTAG_Notes\outils\command_list_bn.json -o D:\_bbcf_30\sauvegarde_localize\eng_idlist_bang.txt
+python -I D:\_bbcf_30\BBCF_Extend\outils\command_list.py ajouter D:\_bbcf_30\sauvegarde_localize\eng_idlist.txt D:\_bbcf_30\BBCF_Extend\outils\command_list_bn.json -o D:\_bbcf_30\sauvegarde_localize\eng_idlist_bang.txt
 ```
 ```powershell
 Copy-Item D:\_bbcf_30\sauvegarde_localize\eng_idlist_bang.txt "D:\Steam\steamapps\common\BlazBlue Centralfiction\data\localize\eng_idlist.txt"
