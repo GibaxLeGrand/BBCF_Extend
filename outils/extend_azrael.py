@@ -1,21 +1,22 @@
 """Azrael pour la version « Extend » (Google Docs de l'utilisateur), appelé par extend.py.
 
-Même méthode que extend_ragna.py : texte de texte.py, chaque changement vérifie d'abord le texte d'origine. Le 623B de
-CF1 est le state `DunkCF1` du script d'Azrael de Generations Mod, lu dans son archive à chaque construction.
+Même méthode que extend_ragna.py : texte de texte.py, chaque changement vérifie d'abord le texte d'origine. Le 623B est
+celui du jeu (CF2) depuis le 27/12/2026 : le zip de Generations Mod n'est plus lu ici (paramètre gardé pour extend.py).
 """
 import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import notes  # noqa: E402,F401
 import texte  # noqa: E402
-from extend_ragna import Text, generations_state  # noqa: E402
+from extend_ragna import Text  # noqa: E402
 
 # Normaux au sol annulables en dash avant ou arrière au contact, en Overdrive.
 OD_DASH = ('NmlAtk5A', 'NmlAtk5B', 'Atk5B_2nd', 'NmlAtk5C', 'NmlAtk5D', 'NmlAtk2A', 'NmlAtk2B', 'NmlAtk2C', 'NmlAtk3C',
            'NmlAtk2D', 'NmlAtk6A', 'NmlAtk6B', 'NmlAtk6C', 'NmlAtk6D', 'NmlAtk3D')
 
 # Napalm Death (j.214B) : la plongée du Panzer Strike (623B, `Dunk`) depuis l'air, avec le ground bounce de CF2 (le
-# `Dunk` d'Extend est celui de CF1, sans rebond). Réglages du coup, sprites az409_14 / _15 et atterrissage : ceux du
+# `Dunk` d'Extend a été celui de CF1, sans rebond, jusqu'au 27/12/2026). Réglages du coup, sprites az409_14 / _15
+# et atterrissage : ceux du
 # `Dunk` du jeu à partir de la plongée. Démarrage : la partie en l'air du `Dunk` (az409_07 à _13, 18 frames : _08 et
 # _09 ont une frame de plus que dans le `Dunk`, demandé ; avant vers l'avant possible), avec un élan vers le haut à la
 # place de celui de l'uppercut (RISE, 30000 demandé). Ground bounce de CF2 (35), plus grand en Overdrive
@@ -352,11 +353,8 @@ def azrael(data, sizes_path, generations):
     del t.lines[i + 1]
     t.log.append('ShotAtemi : haltMomentum retiré après le guard point (CF1)')
 
-    # 623B : version CF1, le state DunkCF1 de Generations à la place de Dunk.
-    start, end = t.span('Dunk')
-    body = generations_state(generations, 'DunkCF1', 'Dunk', sizes, names, kinds, tag='az')
-    t.lines[start:end + 1] = body
-    t.log.append(f'Dunk : remplacé par DunkCF1 de Generations Mod ({len(body)} lignes)')
+    # 623B : celui du jeu (CF2). Jusqu'au 27/12/2026, le state DunkCF1 de Generations Mod (CF1 : 3 frames plus
+    # rapide, hard knockdown au lieu du ground bounce) ; remis à la demande de l'utilisateur.
 
     # Commandes (choisies par l'utilisateur le 25/12/2026) : j.214C = Sentinel Dump en l'air (chute du 214C), j.214B =
     # Napalm Death. Les deux states vont après Shinkyaku (214C), enregistrés comme lui mais en l'air (8193) ; Napalm

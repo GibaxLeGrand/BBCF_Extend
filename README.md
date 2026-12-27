@@ -3,10 +3,10 @@
 A balance mod for BlazBlue Centralfiction (Steam, build 11073075), based on the Google Doc
 "Blazblue Centralfiction 3.0 / Extend" (link and details in [docs/equilibrage.md](docs/equilibrage.md)).
 
-- **Bang**: 5A, 5B, 2B, 6C, 3C, j.D, j.623B, backdash, throws, Fu-Rin-Ka-Zan dash, a lower Counter Assault, and a
+- **Bang**: 5A, 5B, 2B, 6C, 3C, j.623B, backdash, throws, Fu-Rin-Ka-Zan dash, a lower Counter Assault, and a
   new aerial super, j.632146D.
 - **Ragna**: health, 2A, 5B, 6D, 214B, j.214A, j.214C, 623D, Overdrive.
-- **Azrael**: 6A, j.C, j.2C, 214B, 623B, j.214B, j.214C, j.236236D, Overdrive.
+- **Azrael**: 6A, j.C, j.2C, 214B, j.214B, j.214C, j.236236D, Overdrive.
 - **Hazama**: a new aerial super, j.236236B (his CPEX j.214B with a big ground bounce), and an invincible 236236B.
 - **Terumi**: health, 2A, 2B, 214D, a Counter Assault on his 5B, and Hazama's CPEX j.214B as a new j.214B.
 - **Jubei**: 6A, 2A, j.236D, j.214D, 236236D, and a new 236236B, a Super Parry like Hakumen's Yukikaze.
@@ -40,7 +40,7 @@ You need:
   else, put its path in the `BBCF_NOTES` environment variable;
 - the fork (for `tests/scripts/opcode_sizes.txt`, and to play);
 - [bbscript](https://github.com/super-continent/bbscript) 1.5.8;
-- the Generations Mod zip (`generationsmodrelease_*.zip`), which Ragna's j.214A, Azrael's CF1 623B and Terumi's j.214B (Hazama's CPEX one) come from.
+- the Generations Mod zip (`generationsmodrelease_*.zip`), which Ragna's j.214A and Terumi's j.214B (Hazama's CPEX one) come from.
   It is only read.
 
 ```
