@@ -31,6 +31,21 @@ from extend_ragna import Text  # noqa: E402
 # hitbox jusqu'à 256 pixels devant), les voix. **[déduit]** : `addPosX` négatif après `MoveTo(22)` le place du côté
 # d'où il vient (le 236236D OD met +300000 puis `faceOpponent`).
 PARRY_WARP = 200000
+# Brillance rouge et aura (demandées le 27/12/2026 : « fait le briller en rouge si possible ? genre même l'aura ») :
+# au début de la garde et au début de la contre-attaque, la couleur rouge de l'Exceed Accel d'Azrael en Active Flow
+# (`CharacterFlash`, comme le Sidewinder OD d'Extend) et l'aura du 632146A de Jubei (`UltimateChage`,
+# `jb432_BodyAuraEff` : elle le suit, s'efface en 80 frames et part au changement de state), dans sa couleur.
+# En quittant chaque state (`upon(1)`), la couleur est rendue : celle de son Overdrive s'il y est (slot 110,
+# `CharacterFlash(16639, 20, 1)` comme `CmnActOverDriveBegin`), sinon aucune.
+PARRY_RED, PARRY_COLOR_OFF, JB_OD_COLOR = -922799616, -16777216, 16639
+# Proration (demandée le 27/12/2026 : « le P1/P2 du yukikaze de Jin ») : le Yukikaze de Jin (`UltimateAtemi` de
+# scr_jn) ne règle que `proration2(100)`, son P1 reste celui du jeu par défaut ; ici pareil.
+# Atterrissage de la contre-attaque 12 -> PARRY_LANDING frames (demandé le même jour : on pouvait continuer le combo
+# sans jauge) : jb401_09, _10 et _11 à PARRY_LANDING / 3 chacune. Calcul : après le hitstop (20), Jubei retombe en
+# 23 frames environ ; l'adversaire reste untech 60 frames ; avec 36, Jubei est libre à peu près quand l'adversaire
+# peut tech, et il est à l'autre bout de l'écran. Mon chiffre, à voir en jeu (plus si on peut encore suivre).
+PARRY_LANDING = 36
+assert PARRY_LANDING % 3 == 0
 PARRY = f"""startState('UltimateParry')
   upon(0)
     standDistortion()
@@ -46,9 +61,19 @@ PARRY = f"""startState('UltimateParry')
     superArmorUnblockable(0)
     superArmorBurst(1)
     superArmorHitstop(4, 48)
+    upon(1)
+      if(2, 110)
+        CharacterFlash({JB_OD_COLOR}, 20, 1)
+      endIf()
+      else()
+        CharacterFlash({PARRY_COLOR_OFF}, 12, 1)
+      endElse()
+    endUpon()
   endUpon()
   sprite('jb210_00', 4)
   addHeat(-5000)
+  CharacterFlash({PARRY_RED}, 12, 1)
+  createObject('jb432_BodyAuraEff', 100)
   createObject('jbef210_atemi', 100)
   charaSfx('jbse_06')
   sprite('jb210_01', 4)
@@ -80,12 +105,23 @@ startState('UltimateParryExe')
     hitLow(4)
     hitAirUnblockable(4)
     IgnoreClash(1)
+    proration2(100)
     enableInvuln(1)
     upon(11)
       screenShake(20000, 10000)
     endUpon()
+    upon(1)
+      if(2, 110)
+        CharacterFlash({JB_OD_COLOR}, 20, 1)
+      endIf()
+      else()
+        CharacterFlash({PARRY_COLOR_OFF}, 12, 1)
+      endElse()
+    endUpon()
   endUpon()
   sprite('keep', 30)
+  CharacterFlash({PARRY_RED}, 12, 1)
+  createObject('jb432_BodyAuraEff', 100)
   distortionSuperFlashSettings(36, -1, 0)
   createObject('EMB', -1)
   voiceLine('jb110')
@@ -130,12 +166,12 @@ startState('UltimateParryExe')
   endSprite()
   gotoLabel(0)
   label(9)
-  sprite('jb401_09', 4)
+  sprite('jb401_09', {PARRY_LANDING // 3})
   enableInvuln(0)
   landingEffect(100, 1, 0)
   haltMomentum(1)
-  sprite('jb401_10', 4)
-  sprite('jb401_11', 4)
+  sprite('jb401_10', {PARRY_LANDING // 3})
+  sprite('jb401_11', {PARRY_LANDING // 3})
 endState()""".split('\n')
 # Garde : frames 1 à 27 ; recovery 3 + 6 + 4 + 4 = 17 (le Yukikaze).
 _d = [int(l.split(', ')[1].rstrip(')')) for l in PARRY[PARRY.index("  sprite('jb210_00', 4)"):PARRY.index("endState()")] if l.startswith('  sprite(')]

@@ -11,7 +11,8 @@ A balance mod for BlazBlue Centralfiction (Steam, build 11073075), based on the 
 - **Terumi**: health, 2A, 2B, 214D, a Counter Assault on his 5B, and Hazama's CPEX j.214B as a new j.214B.
 - **Jubei**: 6A, 2A, j.236D, j.214D, 236236D, and a new 236236B, a Super Parry like Hakumen's Yukikaze.
 - **Naoto**: new j.4C and j.2C, a stronger j.632146B and air Inferno Divider after an air dash, invincible Inferno Divider C (ground and air), and j.2C bounces in Overdrive.
-- **Tsubaki**: more untech on j.B, j.C and j.CC, faster 5D / 2D charge startup, and her CPEX 22B back as 22C and 22CD
+- **Tsubaki**: more untech on j.B, j.C and j.CC, faster 5D / 2D charge startup, a j.214A that bounces off on hit, a
+  higher j.214C wallbounce, and her CPEX 22B back as 22C and 22CD
   (C+D), rekka included.
 - **System**: Crush Trigger +2 on Barrier and cancellable, bigger burst. The following come from `extend.ini`:
   double jump and air dash given back after an air instant block and after an air tech, burst in blockstun
