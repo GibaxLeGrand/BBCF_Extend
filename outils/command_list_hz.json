@@ -1,0 +1,16 @@
+{
+  "_note": "Wind Serpent Fang (j.236236B, states UltimateAirAssault et UltimateAirAssault_OD), son j.214B de CPEX en super aérien. Rangé après le dernier DD (C_Add2), avant l'Astral Heat. Nom : celui du Google Docs (le même que le nouveau j.214B de Terumi).",
+  "perso": "HZ",
+  "categorie": "C",
+  "suffixe": "Ext1",
+  "apres": "Add2",
+  "textes": {
+    "eng": {
+      "NAME": "Wind Serpent Fang",
+      "CMD": "^mCMD236;^mCMD236; ＋ ^mCMDB; in midair",
+      "GAUGE": "Uses 50% Heat",
+      "ICON": "^mCMDDD;",
+      "TEXT": "Vanishes in midair, then reappears with a diving kick that makes the opponent bounce high off the ground."
+    }
+  }
+}

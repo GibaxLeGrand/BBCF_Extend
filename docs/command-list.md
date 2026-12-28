@@ -15,7 +15,10 @@ Niveaux de preuve comme dans le skill : **[code]** lu dans l'exe, **[fichiers]**
 - Les versions de scripts de l'IM ne peuvent pas l'apporter telles quelles : le fichier de textes est lu au
   démarrage, pas avec les scripts d'un combat. Il faut soit remplacer `eng_idlist.txt` (simple, réversible), soit
   ajouter une redirection au fork (plus tard). **[code]**
-- Outil : `outils/command_list.py` ; l'entrée de Bang est décrite dans `outils/command_list_bn.json`.
+- Outil : `outils/command_list.py` ; les entrées d'Extend sont décrites dans `outils/command_list_<perso>.json`
+  (Bang depuis le 25/12, Ragna, Azrael, Jubei, Tsubaki, Hazama et Terumi depuis le 27/12, section 2 bis).
+- 27/12/2026 : le fichier avec les 9 entrées est **posé sur le poste `alexr`** (sauvegarde de l'original dans
+  `D:\_bbcf_30\sauvegarde_localize`). Pas encore regardé en jeu.
 
 ## 1. Où est la liste, et son format
 
@@ -171,6 +174,38 @@ sha256 du résultat :
 
 Autres langues : même clés ; ajouter `"jpn": {...}` etc. au JSON avec le texte traduit, puis un fichier par langue.
 Seul le fichier de la langue du jeu sert (anglais a priori).
+
+## 2 bis. Les autres persos d'Extend (27/12/2026)
+
+Un fichier JSON par perso, à côté de celui de Bang ; un fichier peut tenir une liste d'entrées. Les noms sont ceux du
+Google Docs ; les textes sont les nôtres, à relire. Seuls les coups qui ouvrent une ligne dans la liste du jeu
+(spéciaux, DD) ont une entrée : les nouveaux normaux de Naoto (j.4C, j.2C) n'en ont pas, la command list du jeu
+ne liste aucun normal. Les coups modifiés gardent leur texte d'origine.
+
+| Perso | Fichier | Entrée | Commande | Rangée après |
+|---|---|---|---|---|
+| Bang | `command_list_bn.json` | Shishigami-style Technique: "Diving Sparking Shooting Star" | j.632146D | Hyper Shadowstep Strike (`C_Add3`) |
+| Ragna | `command_list_rg.json` | Belial Edge | j.214A | Nightmare Edge et son suivi (`B_NE2`) |
+| Azrael | `command_list_az.json` | Napalm Death | j.214B | Panzer Strike (`B_15`) |
+| Azrael | idem | Sentinel Dump (midair) | j.214C | Sentinel Dump (`B_7`) |
+| Azrael | idem | Sidewinder (DD, 50 %) | j.236236D | Scud Punishment (`C_13`) |
+| Jubei | `command_list_jb.json` | Super Parry (DD, 50 %) | 236236B | Immovable Object: Lotus (`C_14`) |
+| Tsubaki | `command_list_tb.json` | Sanctus Decus (version D : 1 charge) | 22C, 22C+D | Agnus Dei (`B_SP03`) |
+| Hazama | `command_list_hz.json` | Wind Serpent Fang (DD, 50 %) | j.236236B | The Serpent's Unholy Wrath (`C_Add2`) |
+| Terumi | `command_list_tm.json` | Wind Serpent Fang | j.214B | Cleaving Fang (`B_3`) |
+
+```powershell
+python -I D:\_bbcf_30\BBCF_Extend\outils\command_list.py ajouter D:\_bbcf_30\sauvegarde_localize\eng_idlist.txt D:\_bbcf_30\BBCF_Extend\outils\command_list_bn.json D:\_bbcf_30\BBCF_Extend\outils\command_list_rg.json D:\_bbcf_30\BBCF_Extend\outils\command_list_az.json D:\_bbcf_30\BBCF_Extend\outils\command_list_jb.json D:\_bbcf_30\BBCF_Extend\outils\command_list_tb.json D:\_bbcf_30\BBCF_Extend\outils\command_list_hz.json D:\_bbcf_30\BBCF_Extend\outils\command_list_tm.json -o D:\_bbcf_30\sauvegarde_localize\eng_idlist_extend.txt
+```
+
+Résultat (27/12, depuis `eng_idlist.txt` `bf45b358…`) : 728 334 → 733 406 octets, 6 180 identifiants, 72 lignes
+ajoutées et aucune retirée, sha256 `cc9b52d28afabf510be80888d55e6fd87663c265957ba24e859c851ba1d593b5`. Les fichiers
+du jeu et le résultat restent hors du dépôt. Pose et retour en arrière : comme en section 3, avec
+`eng_idlist_extend.txt` à la place de `eng_idlist_bang.txt`.
+
+À regarder en jeu, en plus de la table de la section 3 : chaque nouvelle entrée à sa place, les commandes de
+Tsubaki (la plus longue ligne de commande ajoutée) et la description de Jubei (156 caractères), sur une ou deux
+lignes.
 
 ## 3. Versions de scripts ou fichier remplacé
 

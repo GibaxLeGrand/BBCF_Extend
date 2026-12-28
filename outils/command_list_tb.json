@@ -1,0 +1,15 @@
+{
+  "_note": "Sanctus Decus (22C, et 22C+D pour la version D ; states Furimawashi, FurimawashiEx et leurs _Hasei), son 22B de CPEX. Rangé après Agnus Dei (22B / 22D). Garde contre les projectiles, se charge en gardant le bouton, version chargée collée au mur, faisable pendant Sanctus Aequum (236X) et Sanctus Veritas (214B) comme le 22B de CF (equilibrage.md). Coût de la version D écrit comme ses autres coups D.",
+  "perso": "TB",
+  "categorie": "B",
+  "suffixe": "Ext1",
+  "apres": "SP03",
+  "textes": {
+    "eng": {
+      "NAME": "Sanctus Decus",
+      "CMD": "^mCMD2;^mCMD2; ＋ ^mCMDC; or ^mCMD2;^mCMD2; ＋ ^mCMDC; ＋ ^mCMDD; (chargeable)",
+      "GAUGE": "\"D version\" requires 1+ IG",
+      "TEXT": "A sweeping attack that guards against projectiles. Fully charged, it pins the opponent against the wall. Can also be performed during Sanctus Aequum or Sanctus Veritas."
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_note": "Belial Edge (j.214A, state BelialEdge), le Belial Edge de CPEX ajouté par Extend. Rangé après Nightmare Edge (l'autre j.214) et son suivi. Ground bounce en Overdrive seulement (equilibrage.md). Nom : celui du Google Docs.",
+  "perso": "RG",
+  "categorie": "B",
+  "suffixe": "Ext1",
+  "apres": "NE2",
+  "textes": {
+    "eng": {
+      "NAME": "Belial Edge",
+      "CMD": "^mCMD214; ＋ ^mCMDA; in midair",
+      "TEXT": "A spinning slash that dives diagonally toward the ground. During Overdrive, it makes the opponent bounce off the ground."
+    }
+  }
+}

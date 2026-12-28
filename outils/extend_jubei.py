@@ -208,12 +208,12 @@ def jubei(data, sizes_path):
 
     # 6A : le guard point pare aussi les coups hauts. Dans le jeu, `suporArmorOverhead(0)` et `superArmorLow(0)` lui
     # font laisser passer les overheads et les lows : il ne pare que les mids (comme le 5D de Hakumen, qui met
-    # `superArmorLow(0)` et ne pare pas les lows, et son 2D `suporArmorOverhead(0)`). Les deux lignes sont retirées :
-    # il pare overheads, mids et lows, comme le doc le décrit (« aussi les hauts » en plus des bas). Les coups
-    # imparables restent exclus (`superArmorUnblockable(0)`).
-    for line in ('  suporArmorOverhead(0)', '  superArmorLow(0)'):
-        del t.lines[t.find('NmlAtk6A', line)]
-    t.log.append('NmlAtk6A : suporArmorOverhead(0) et superArmorLow(0) retirés (le guard point pare overheads et lows en plus des mids)')
+    # `superArmorLow(0)` et ne pare pas les lows, et son 2D `suporArmorOverhead(0)`). Seule `suporArmorOverhead(0)`
+    # est retirée : il pare les overheads et les mids, les lows passent toujours (réponse de l'auteur le 27/12/2026,
+    # « hauts et moyens » ; du 26 au 27/12 il parait aussi les lows). Les coups imparables restent exclus
+    # (`superArmorUnblockable(0)`).
+    del t.lines[t.find('NmlAtk6A', '  suporArmorOverhead(0)')]
+    t.log.append('NmlAtk6A : suporArmorOverhead(0) retiré (le guard point pare les overheads en plus des mids, pas les lows)')
 
     # 2A : startup 7 -> 6 (jb230_00 2 -> 1), comme le 2A de Ragna.
     # (le premier jb230_00 : le 2A en finit aussi par un jb230_00 de 2 frames).

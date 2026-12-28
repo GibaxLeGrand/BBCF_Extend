@@ -18,12 +18,14 @@ comme TEXT. Ajouter une entrée = insérer cinq paires de lignes à la bonne pla
 
     python -I command_list.py lister   <xxx_idlist.txt> BN
     python -I command_list.py verifier <xxx_idlist.txt>
-    python -I command_list.py ajouter  <xxx_idlist.txt> <entree.json> -o <sortie.txt>
+    python -I command_list.py ajouter  <xxx_idlist.txt> <entree.json> [<entree2.json>...] -o <sortie.txt>
 
 entree.json (voir command_list_bn.json) :
     {"perso": "BN", "categorie": "C", "suffixe": "Ext1", "apres": "Add3",
      "textes": {"eng": {"NAME": "...", "CMD": "...", "GAUGE": "...", "ICON": "...", "TEXT": "..."}}}
 "apres" : suffixe de l'entrée après laquelle insérer ; absent = après la dernière entrée de la même catégorie.
+Un fichier peut tenir une liste de telles entrées ; elles sont insérées dans l'ordre (une entrée peut donc
+venir après une autre du même appel). Tout ou rien : un refus n'écrit aucun fichier.
 La langue vient du nom du fichier (eng_idlist.txt -> eng) ou de --langue.
 
 Contrôles (refus si l'un échoue) : identifiants neufs et en ASCII, moins de 64 caractères ; codes ^ fermés par
@@ -215,22 +217,24 @@ def cmd_verifier(args):
     return 1 if problems else 0
 
 
-def cmd_ajouter(args):
-    raw = Path(args.idlist).read_bytes()
-    out = Path(args.output)
-    if out.exists():
-        sys.exit(f"{out} existe déjà : choisir un autre nom")
-    idl = Idlist(raw)
-    if idl.build() != raw:
-        sys.exit("le découpage ne redonne pas le fichier à l'octet près : rien écrit")
-    spec = json.loads(Path(args.entree).read_text(encoding="utf-8"))
+def load_specs(paths):
+    """Les entrées des fichiers JSON, dans l'ordre : un fichier tient une entrée (objet) ou plusieurs (liste)."""
+    specs = []
+    for path in paths:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        for spec in (data if isinstance(data, list) else [data]):
+            specs.append((Path(path).name, spec))
+    return specs
+
+
+def insert_entry(idl, spec, langue):
+    """Insère une entrée dans idl (en mémoire). Renvoie (problèmes, identifiants, entrée après laquelle)."""
     perso, category, suffix = spec["perso"].upper(), spec["categorie"].upper(), spec["suffixe"]
-    langue = args.langue or Path(args.idlist).name.split("_")[0].lower()
     if langue not in spec["textes"]:
-        sys.exit(f"pas de textes pour la langue {langue!r} dans {args.entree}")
+        return [f"pas de textes pour la langue {langue!r}"], None, None
     texts = spec["textes"][langue]
     if category not in CATEGORIES:
-        sys.exit(f"catégorie {category!r} : A, B, C, D ou E")
+        return [f"catégorie {category!r} : A, B, C, D ou E"], None, None
 
     problems = []
     ids = {f: (f"CMDLIST_{perso}_NAME_{category}_{suffix}" if f == "NAME" else f"CMDLIST_{perso}_{f}_{suffix}")
@@ -283,13 +287,34 @@ def cmd_ajouter(args):
         if not target:
             problems.append(f"aucune entrée de catégorie {category} chez {perso} : donner 'apres'")
     if problems:
-        for p in problems:
-            print("REFUS :", p)
-        sys.exit(1)
+        return problems, ids, None
 
     position = max(target[0]["index"]) + 1
-    new_items = [("p", ids[f], texts[f]) for f in ORDER if f in texts]
-    idl.items[position:position] = new_items
+    idl.items[position:position] = [("p", ids[f], texts[f]) for f in ORDER if f in texts]
+    return [], ids, target[0]["ids"]["NAME"]
+
+
+def cmd_ajouter(args):
+    raw = Path(args.idlist).read_bytes()
+    out = Path(args.output)
+    if out.exists():
+        sys.exit(f"{out} existe déjà : choisir un autre nom")
+    idl = Idlist(raw)
+    if idl.build() != raw:
+        sys.exit("le découpage ne redonne pas le fichier à l'octet près : rien écrit")
+    langue = args.langue or Path(args.idlist).name.split("_")[0].lower()
+    specs = load_specs(args.entree)
+    before = {}
+    added = []
+    for source, spec in specs:
+        perso = spec["perso"].upper()
+        before.setdefault(perso, len(idl.entries(perso)))
+        problems, ids, after = insert_entry(idl, spec, langue)
+        if problems:
+            for p in problems:
+                print(f"REFUS ({source}, {spec.get('suffixe')}) :", p)
+            sys.exit(1)
+        added.append((perso, ids["NAME"], after))
     result = idl.build()
 
     check = Idlist(result)
@@ -298,13 +323,17 @@ def cmd_ajouter(args):
         for p in file_problems:
             print("REFUS :", p)
         sys.exit(1)
-    added = check.entries(perso)
-    names = [e["ids"]["NAME"] for e in added]
-    assert len(added) == len(entries) + 1 and ids["NAME"] in names
+    for perso, count in before.items():
+        names = [e["ids"]["NAME"] for e in check.entries(perso)]
+        mine = [name for p, name, _ in added if p == perso]
+        assert len(names) == count + len(mine) and all(name in names for name in mine)
     out.write_bytes(result)
-    print(f"{out} : {len(raw)} -> {len(result)} octets, {len(added)} entrées pour {perso} "
-          f"(nouvelle : n° {names.index(ids['NAME'])}, après {target[0]['ids']['NAME']})")
-    show([added[names.index(ids["NAME"])]], names.index(ids["NAME"]))
+    print(f"{out} : {len(raw)} -> {len(result)} octets, {len(added)} entrée(s) ajoutée(s)")
+    for perso, name, after in added:
+        entries = check.entries(perso)
+        n = [e["ids"]["NAME"] for e in entries].index(name)
+        print(f"--- {perso} : {len(entries)} entrées, la nouvelle en n° {n}, après {after}")
+        show([entries[n]], n)
 
 
 def main():
@@ -317,9 +346,9 @@ def main():
     p = sub.add_parser("verifier", help="limites du chargeur, codes ^, police")
     p.add_argument("idlist")
     p.set_defaults(run=cmd_verifier)
-    p = sub.add_parser("ajouter", help="insère une entrée décrite par un fichier JSON")
+    p = sub.add_parser("ajouter", help="insère les entrées décrites par un ou plusieurs fichiers JSON")
     p.add_argument("idlist")
-    p.add_argument("entree")
+    p.add_argument("entree", nargs="+", help="fichiers JSON, appliqués dans l'ordre")
     p.add_argument("-o", "--output", required=True)
     p.add_argument("--langue")
     p.set_defaults(run=cmd_ajouter)

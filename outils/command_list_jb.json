@@ -1,0 +1,16 @@
+{
+  "_note": "Super Parry (236236B, states UltimateParry et UltimateParryExe), fait comme le Yukikaze de Hakumen. Rangé après le dernier DD (C_14, Immovable Object: Lotus), avant l'Astral Heat. Nom : celui du Google Docs, qui n'en donne pas d'autre.",
+  "perso": "JB",
+  "categorie": "C",
+  "suffixe": "Ext1",
+  "apres": "14",
+  "textes": {
+    "eng": {
+      "NAME": "Super Parry",
+      "CMD": "^mCMD236;^mCMD236; ＋ ^mCMDB;",
+      "GAUGE": "Uses 50% Heat",
+      "ICON": "^mCMDDD;",
+      "TEXT": "Takes a parrying stance. If it parries an attack, time stops and Jubei strikes back with a rising attack that sends the opponent into the wall."
+    }
+  }
+}

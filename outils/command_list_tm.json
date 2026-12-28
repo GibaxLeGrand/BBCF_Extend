@@ -1,0 +1,14 @@
+{
+  "_note": "Wind Serpent Fang (j.214B, state AirAssault), le j.214B de Hazama dans CPEX. Rangé après le dernier spécial (B_3, Cleaving Fang), avant les DD. Nom : celui du Google Docs.",
+  "perso": "TM",
+  "categorie": "B",
+  "suffixe": "Ext1",
+  "apres": "3",
+  "textes": {
+    "eng": {
+      "NAME": "Wind Serpent Fang",
+      "CMD": "^mCMD214; ＋ ^mCMDB; in midair",
+      "TEXT": "A diving kick that slams the opponent into the ground and keeps them down. Builds extra Heat."
+    }
+  }
+}

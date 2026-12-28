@@ -88,14 +88,14 @@ Checked outside the game: text round trip, `scr-check` (261 states, four more), 
 ## Jubei (`scr_jb.bin`)
 
 Done on 2026-12-26 by `outils/extend_jubei.py` (called by `extend.py`), like Ragna and Azrael. In Extend (sha256
-`76c17237…`). Checked outside the game: text round trip, `scr-check` (227 states), the fork's tests (0 failures).
+`3e8f1e30…` since the 6A change of 2026-12-27). Checked outside the game: text round trip, `scr-check` (227 states), the fork's tests (0 failures).
 **Nothing is checked in game.** Text: local `scripts_texte\jb\scr_jb.txt`. The new 236236B is a new registered move: go
 back to character select after switching the version live.
 
 | Doc item | State | Game | Extend | How it is done |
 |---|---|---|---|---|
 | Health 11000 -> 11500 (makes up a little for his passive), then "Reverted Health Change back to CF2.0" (read on 2026-12-26) | `MatchInit` | 11000 | 11000 (the game's) | no change any more |
-| 6A: also parries high hits | `NmlAtk6A` | guard point (frames 3 to 14) that lets overheads and lows through (`suporArmorOverhead(0)`, `superArmorLow(0)`): it only parries mids, not only lows as the doc says | parries overheads, mids and lows; not unblockables | both lines removed. Meaning of these settings checked on Hakumen: his 5D (parries highs and mids) sets `superArmorLow(0)`, his 2D (parries lows and mids) `suporArmorOverhead(0)`. **To confirm in game**: that the 6A now parries a jump-in (overhead) and a 2B (low) |
+| 6A: also parries high hits | `NmlAtk6A` | guard point (frames 3 to 14) that lets overheads and lows through (`suporArmorOverhead(0)`, `superArmorLow(0)`): it only parries mids, not only lows as the doc says | parries overheads and mids, lows still go through; not unblockables | `suporArmorOverhead(0)` removed, `superArmorLow(0)` kept (the author's answer on 2026-12-27, "highs and mids"; from 2026-12-26 to 2026-12-27 it parried lows too). Meaning of these settings checked on Hakumen: his 5D (parries highs and mids) sets `superArmorLow(0)`, his 2D (parries lows and mids) `suporArmorOverhead(0)`. **To confirm in game**: that the 6A now parries a jump-in (overhead), and still not a 2B (low) |
 | 2A: startup 6 | `NmlAtk2A` | 7 | 6 | first `jb230_00` 2 -> 1 frame |
 | j.236D / j.214D: projectile invincible on frames 4 to 18 | `AirMoveFront`, `AirMoveBack` | no invincibility | projectiles, frames 4 to 18 | `enableInvuln(1)` and `SpecificInvincibility(0, 0, 0, 1, 0)` at `jb408_01` (frame 4), `jb408_04` (17 to 20) split into 2 + 2 with `enableInvuln(0)` in the middle |
 | 236236D: fully invincible on frames 1 to 24, a real reversal | `UltimateAssault`, `UltimateAssault_OD` | nothing before the flash (frame 12); invincible during the flash, then projectiles only from `jb431_07`, just before the rush (`jb431_09`, 12 frames, the hitbox), until `jb431_23` | fully invincible from frame 1 to the end of the rush | `enableInvuln(1)` and `SpecificInvincibility(1, 1, 1, 1, 1)` at `jb431_00`, the "projectiles only" line removed. 11 frames before the flash, the flash, then the rush's 12 = 24, if the pose during the flash (`jb431_04` to `_08`) does not count, as in frame data: **[inferred], to measure in game** |
@@ -169,8 +169,8 @@ The new j.214B is a new registered move: go back to character select after switc
 
 ## System
 
-The rules in `extend.ini` are read by the fork (`SystemRules`, see its `docs/ScriptVersions.md`). They are in the
-fork's DLL built and installed on 2026-12-26, not committed to the fork yet; the fork's tests pass.
+The rules in `extend.ini` are read by the fork (`SystemRules`, see its `docs/ScriptVersions.md`). They are committed
+to the fork (`56ce93f`, branch `script-versions`); the fork's tests pass.
 
 | Doc item | Extend | How, or lead |
 |---|---|---|
@@ -193,6 +193,11 @@ fork's DLL built and installed on 2026-12-26, not committed to the fork yet; the
   `LISEZMOI.md`). Not in this repository: they are game scripts.
 
 ## Questions for the author
+
+Closed on 2026-12-27: the author keeps everything already done ("keep the changes already in place, don't ask
+me again"), and answered four of them: FRKZ x1.1 kept, Bang's 2B +2 kept, Azrael's 6A window kept, Jubei's 6A
+parries highs and mids only (changed). The numbers "to tune in game" are tuned after his tests. Kept below for the
+record.
 
 1. ~~6C: on whiff only?~~ Settled on 2026-12-25: always.
 2. 2B: hitstun and untech +2 (done), or really level 4 (block changes too)?

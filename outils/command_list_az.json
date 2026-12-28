@@ -1,0 +1,46 @@
+[
+  {
+    "_note": "Napalm Death (j.214B, state NapalmDeath) : le plongeon du Panzer Strike depuis les airs, avec le rebond de CF2. Rangé après Panzer Strike. Nom : celui du Google Docs ; touche choisie par l'auteur (j.214C dans le doc).",
+    "perso": "AZ",
+    "categorie": "B",
+    "suffixe": "Ext1",
+    "apres": "15",
+    "textes": {
+      "eng": {
+        "NAME": "Napalm Death",
+        "CMD": "^mCMD214; ＋ ^mCMDB; in midair",
+        "TEXT": "Dives at the opponent from midair and slams them into the ground, making them bounce."
+      }
+    }
+  },
+  {
+    "_note": "Sentinel Dump aérien (j.214C, state Air_Shinkyaku). Rangé après le Sentinel Dump du sol (B_7). Le rebond dépend de la hauteur de départ (equilibrage.md). Nommé comme les deux Divine Form de Jubei, avec une précision entre parenthèses.",
+    "perso": "AZ",
+    "categorie": "B",
+    "suffixe": "Ext2",
+    "apres": "7",
+    "textes": {
+      "eng": {
+        "NAME": "Sentinel Dump (midair)",
+        "CMD": "^mCMD214; ＋ ^mCMDC; in midair",
+        "TEXT": "Drops straight down and smashes into the ground. The higher it starts, the higher the opponent is launched."
+      }
+    }
+  },
+  {
+    "_note": "Sidewinder (j.236236D, states Sidewinder et Sidewinder_OD) : le coup de poing aérien de l'Exceed Accel, avec un wall bounce. Rangé après le dernier DD (C_13), avant l'Astral Heat.",
+    "perso": "AZ",
+    "categorie": "C",
+    "suffixe": "Ext3",
+    "apres": "13",
+    "textes": {
+      "eng": {
+        "NAME": "Sidewinder",
+        "CMD": "^mCMD236;^mCMD236; ＋ ^mCMDD; in midair",
+        "GAUGE": "Uses 50% Heat",
+        "ICON": "^mCMDDD;",
+        "TEXT": "Gathers his strength in midair, then throws a crushing punch that sends the opponent into the wall."
+      }
+    }
+  }
+]

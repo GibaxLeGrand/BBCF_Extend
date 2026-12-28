@@ -59,6 +59,6 @@ Extend in game for the characters you want and for the common script, which is t
 | `outils/extend.py` | Builds the Extend version |
 | `outils/extend_ragna.py`, `extend_azrael.py`, `extend_hazama.py`, `extend_terumi.py`, `extend_jubei.py`, `extend_naoto.py`, `extend_tsubaki.py` | Ragna's, Azrael's, Hazama's, Terumi's, Jubei's, Naoto's and Tsubaki's changes, called by `extend.py` |
 | `outils/extend2_bang.py` | Bang's j.632146D in bbscript format, added by `extend.py` |
-| `outils/command_list.py`, `command_list_bn.json` | The pause menu command list: read it, and add Bang's j.632146D to it ([docs/command-list.md](docs/command-list.md), in French) |
+| `outils/command_list.py`, `command_list_<character>.json` | The pause menu command list: read it, and add Extend's new specials and supers to it (Bang, Ragna, Azrael, Jubei, Tsubaki, Hazama, Terumi; [docs/command-list.md](docs/command-list.md), in French) |
 | `outils/notes.py` | Finds the notes repository |
 | `docs/equilibrage.md` | Every point of the Google Doc, how it is done, and what is left to check in game |
